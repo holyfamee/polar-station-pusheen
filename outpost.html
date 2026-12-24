@@ -1,0 +1,105 @@
+﻿<style>
+#chargeLight{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s}
+#chargeLight path{fill:none;stroke:#fff198;stroke-width:6;stroke-linejoin:round;filter:drop-shadow(0 0 4px #ffbd23) drop-shadow(0 0 11px #ffae00) drop-shadow(0 0 19px #ffad0088)}
+#house{position:absolute;left:50%;top:51%;width:min(55vw,91vh);aspect-ratio:2;container-type:inline-size;transform:translate(-50%,-50%);transition:left .35s,width .35s}
+#world{position:absolute;inset:0 -195px;transition:transform .55s cubic-bezier(.22,.75,.22,1)}
+body:has(#panel:not([hidden])) #world{transform:translateX(calc(-175px - 1vw))}
+#settings{max-height:92vh;overflow:auto}#settings p{margin:12px 0 4px}
+#station{position:absolute;inset:0;background:center/100% 100% no-repeat url("https://polar.invalid/facade.svg");pointer-events:none;user-select:none;-webkit-user-drag:none;transition:filter .7s;filter:brightness(.95) saturate(.9)}
+.high #station{background-image:url("https://polar.invalid/facade.svg#charged")}
+#ions{display:none;position:absolute;inset:auto;left:36.64%;top:-7.89%;width:48.48%;height:118.38%;pointer-events:none}.high #ions{display:block}.cold #station{filter:url(#freeze)}
+#frost{position:absolute;inset:0;pointer-events:none;display:none}
+.cold #frost{display:block}
+#house #solve,#cat{position:absolute;padding:0;background:transparent;border:0;box-shadow:none;transform:none}
+#cat{left:27%;top:57%;width:14%;height:16%;border-radius:20%}
+#cat:hover{box-shadow:0 0 16px #ffdf7377}
+#cat:after{content:'♥';position:absolute;left:70%;top:5%;font-size:26px;color:#ff796b;opacity:0;text-shadow:0 2px 6px #781f24}
+.pet #cat:after{animation:heart 2s ease-out}
+@keyframes heart{0%{opacity:0;transform:scale(.3)}20%,62%{opacity:1}100%{opacity:0;transform:translateY(-56px)}}
+#house #solve{top:83%;left:44.3%;width:17.65%;height:7.8%;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6%;color:#ffe295;font:bold clamp(10px,1.85cqw,20px) 'Segoe UI'}
+#house #solve:is(:hover,:focus-visible,.hover){box-shadow:0 0 8px #fff3ac,0 0 28px #ffbe24,inset 0 0 12px #ffbe2466}
+#house #track{width:88%;margin:0;height:34%;padding:0;border-radius:3px}
+#track:after{display:none}#house #cells{inset:0}#house #solve:after{content:"";position:absolute;inset:-40% -16%}#house #track{border:none;background:#27364c}#house #percent{font-size:inherit;line-height:1}
+#info{position:absolute;top:110%;width:100%;text-align:center;line-height:1.55;color:#bed3e9;font-size:clamp(11px,1.8vh,16px)}
+#info b{font-size:1.16em;color:white}
+#comfort{margin:1.8vh auto 0;color:#ffdf91;font-size:1.13em;font-weight:600;text-shadow:0 2px 6px #071326}
+#comfort.chilly{color:#a7e4ff}
+.cold #comfort{color:#ffb5a3}
+#panel,#hud{z-index:3}
+#beacon{position:absolute;left:60%;top:3.3%;width:1%;height:2%;border-radius:50%;background:#ff7760;box-shadow:0 0 15px 6px #ff392f;animation:pulse 2.8s infinite}
+.cold #beacon{display:none}
+#zoomTools{display:flex;gap:3px}#zoomTools button{height:32px;padding:0 10px;font-size:14px}
+#body{min-width:0;min-height:0;overflow-anchor:none;scrollbar-gutter:stable;user-select:text}
+#body>div{display:flow-root;width:auto;min-width:0}
+#body img{max-width:100%;height:auto;object-fit:contain;box-sizing:content-box}
+#body img.tex{vertical-align:baseline}
+#body .wrap_flex_table>*{min-width:0;max-width:100%}
+#body table{overflow-wrap:normal}
+#body pre{white-space:pre-wrap}
+#catArt{position:absolute;left:28.36%;top:57.62%;width:12.06%;height:14.88%;pointer-events:none;overflow:hidden}
+#catArt[data-mode=knead] #catBody{animation:stepBob .72s ease-in-out infinite}
+@keyframes stepBob{0%,100%{transform:scaleY(.96)}50%{transform:scaleY(1)}}
+#house #dish{position:absolute;left:70.0676%;top:15.4453%;width:14.9944%;height:13.7542%;background:none;border:0;padding:0;border-radius:50%;transform:translate(-50%,-50%) rotate(43deg);box-shadow:none;outline:none}
+#dish svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;opacity:0;transition:opacity .15s}
+#dish:is(:hover,:focus-visible,.hover) svg{opacity:1}
+#dish ellipse{fill:none;stroke:url(#rimLight);stroke-width:9;filter:drop-shadow(0 0 6px #9beaff) drop-shadow(0 0 12px #63dfff)}
+#radioLabel{position:absolute;left:70%;bottom:99%;translate:-50% 0;background:#09172bec;padding:5px 12px;border-radius:16px;color:#ffe4a3;white-space:nowrap;pointer-events:none}
+#catActor{transform-origin:160px 238px;transition:transform .65s ease-in-out}
+#catArt[data-mode=sleep] #catActor{transform:scaleY(.89)}
+#catBody{transform-origin:160px 235px;animation:breathe 3s ease-in-out infinite}
+@keyframes breathe{50%{transform:scaleY(.96)}}
+#catArt .awake{transform-origin:111px 122px;transition:transform .21s}
+#catArt[data-mode=sleep] .awake{transform:scaleY(.02)}
+#catArt:not([data-mode=sleep]) .sleep{visibility:hidden}
+#catArt .phone{transform-origin:122px 239px;transition:transform .48s ease-in-out}
+#catArt:not([data-mode=phone]) .phone{transform:translateY(12px) rotate(25deg) scale(.001)}
+#catArt .scrollPaw{animation:tapScreen 1.45s ease-in-out infinite}
+@keyframes tapScreen{0%,55%,100%{transform:none}17%,39%{transform:translate(-9px,-7px)}28%{transform:translate(-1px,-4px)}}
+.cold #catArt{filter:brightness(.5) saturate(.35)}
+#house #solve{top:81%;height:7.25%;gap:3%;font-size:clamp(7px,1.58cqw,14px);overflow:visible}
+#house #track{flex:0 0 29%;min-height:0;box-shadow:none;width:88%;overflow:hidden}
+#house #percent{flex:0 0 auto;line-height:1;white-space:nowrap}
+#sound.muted{opacity:.42}
+</style>
+<div id="house">
+<div id="station" role="img" aria-label="Полярная станция с башней и окном для Пушина"></div>
+<div id="beacon"></div>
+<svg id="chargeLight" aria-hidden="true" viewBox="0 0 1774 887"><path d="M779 726l14-15h292l19 15v48l-15 12H793l-14-12z"/></svg>
+<canvas id="ions" width="860" height="1050" aria-hidden="true"></canvas><svg width="0" height="0" style="position:absolute"><defs><filter id="freeze" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 .50 0 0  0 0 .69 0 0  0 0 .94 0 .04  0 0 0 1 0"/></filter></defs></svg>
+<svg id="frost" viewBox="0 0 1774 887"><path fill="#c6e7ff" opacity=".8" d="M734 445L805 448 835 458 823 493 818 464 800 461 792 522 782 460 767 486 761 455Z
+M1238 282L1314 296 1303 329 1296 303 1284 361 1275 298Z
+M393 442L454 432 442 454 434 501 424 453 412 468Z
+M1423 538L1498 519 1484 563 1479 536 1461 541 1447 595 1439 548Z
+M493 661H713L705 696 698 669H627L619 687 613 669H518L509 716Z"/></svg>
+<svg id="catArt" data-mode="sleep" viewBox="32 65 300 180">
+<g id="catActor"><g id="catSpin"><g id="catBody" stroke="#452b22" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<g class="sidePose"><g id="tail"><path fill="#b9aba1" d="M252 157h50q26 7 4 16h-52z"/>
+<path stroke="#71645d" stroke-width="9" d="M278 161v8m17-8v8"/></g>
+<g id="torso"><path id="fur" fill="#b9aba1" d="M53 164Q57 131 77 84Q81 76 87 85L97 97L126 96L139 80Q144 74 148 83L158 98Q244 78 268 155Q276 209 235 234Q231 246 223 236H197Q191 246 187 236H136Q130 246 126 236H97Q88 246 85 235Q43 222 53 164Z"/>
+<path fill="#9d908a" stroke="none" d="M59 179Q80 219 153 220L239 215Q224 235 198 233H102Q69 236 59 203Z"/>
+</g><g id="head"><path fill="#c3b6ad" stroke="none" opacity=".8" d="M68 137l15-45 12 13 32-1 13-16 11 19 -4 6-58 7z"/>
+<path fill="#6d615b" stroke="none" d="M93 99q5 14 9 0zm12 0q5 14 9 0zm12 0q5 14 9 0z"/>
+<g class="awake" fill="#452b22" stroke="none"><circle cx="86" cy="122" r="6"/><circle cx="136" cy="122" r="6"/></g>
+<path class="sleep" fill="none" d="M77 122q9 7 18 0m32 0q9 7 18 0"/>
+<path fill="none" d="M111 121v5q-5 5-6 1m6-1q6 5 6 1M63 117l-17-4m15 13-17-1m115-12 16-5m-13 12 13 2"/>
+</g>
+<g class="phone">
+<g fill="#b9aba1"><ellipse cx="93" cy="199" rx="17" ry="12"/><ellipse class="scrollPaw" cx="148" cy="184" rx="16" ry="12"/></g>
+<rect x="94" y="146" width="50" height="73" rx="9" fill="#39485e"/>
+<path stroke="#8195aa" stroke-width="3" fill="none" d="M99 201v-44q0-6 6-6h27"/>
+<circle cx="108" cy="160" r="6" fill="#101c2c" stroke="#99bbce" stroke-width="3"/>
+<circle cx="122" cy="160" r="2.5" fill="#ffefc0" stroke="none"/>
+</g></g></g></g></g>
+</svg>
+<button id="dish" title="Переключить музыку" aria-label="Переключить музыку"><svg viewBox="0 0 266 122" aria-hidden="true">
+<defs><radialGradient id="rimLight" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="72">
+<stop stop-color="#fff"/><stop offset=".18" stop-color="#e4ffff" stop-opacity=".96"/>
+<stop offset=".48" stop-color="#99eaff" stop-opacity=".56"/><stop offset=".78" stop-color="#67cfff" stop-opacity=".14"/>
+<stop offset="1" stop-color="#65cfff" stop-opacity="0"/>
+<animateTransform attributeName="gradientTransform" type="translate" dur="1.85s" repeatCount="indefinite" values="266.00 61.00;265.82 64.19;265.27 67.38;264.36 70.54;263.09 73.68;261.47 76.79;259.49 79.85;257.17 82.86;254.50 85.81;251.50 88.69;248.18 91.50;244.54 94.22;240.60 96.85;236.36 99.39;231.84 101.82;227.05 104.13;221.99 106.33;216.70 108.41;211.18 110.35;205.44 112.16;199.50 113.83;193.38 115.35;187.10 116.73;180.66 117.95;174.10 119.01;167.42 119.92;160.65 120.67;153.81 121.25;146.90 121.67;139.96 121.92;133.00 122.00;126.04 121.92;119.10 121.67;112.19 121.25;105.35 120.67;98.58 119.92;91.90 119.01;85.34 117.95;78.90 116.73;72.62 115.35;66.50 113.83;60.56 112.16;54.82 110.35;49.30 108.41;44.01 106.33;38.95 104.13;34.16 101.82;29.64 99.39;25.40 96.85;21.46 94.22;17.82 91.50;14.50 88.69;11.50 85.81;8.83 82.86;6.51 79.85;4.53 76.79;2.91 73.68;1.64 70.54;0.73 67.38;0.18 64.19;0.00 61.00;0.18 57.81;0.73 54.62;1.64 51.46;2.91 48.32;4.53 45.21;6.51 42.15;8.83 39.14;11.50 36.19;14.50 33.31;17.82 30.50;21.46 27.78;25.40 25.15;29.64 22.61;34.16 20.18;38.95 17.87;44.01 15.67;49.30 13.59;54.82 11.65;60.56 9.84;66.50 8.17;72.62 6.65;78.90 5.27;85.34 4.05;91.90 2.99;98.58 2.08;105.35 1.33;112.19 0.75;119.10 0.33;126.04 0.08;133.00 0.00;139.96 0.08;146.90 0.33;153.81 0.75;160.65 1.33;167.42 2.08;174.10 2.99;180.66 4.05;187.10 5.27;193.38 6.65;199.50 8.17;205.44 9.84;211.18 11.65;216.70 13.59;221.99 15.67;227.05 17.87;231.84 20.18;236.36 22.61;240.60 25.15;244.54 27.78;248.18 30.50;251.50 33.31;254.50 36.19;257.17 39.14;259.49 42.15;261.47 45.21;263.09 48.32;264.36 51.46;265.27 54.62;265.82 57.81;266.00 61.00"/>
+</radialGradient></defs>
+<ellipse cx="133" cy="61" rx="133" ry="61"/></svg></button><span id="radioLabel" role="status" hidden></span>
+<button id="cat" title="Погладить Пушина" aria-label="Погладить Пушина"></button>
+<button id="solve" disabled title="Решать задачи" aria-label="Батарея — открыть задачи"><b id="percent"></b><div id="track"><div id="bar"></div><div id="cells"></div></div></button>
+<div id="info"><b id="status"></b><br>Нажмите на батарею, чтобы решать задачи<span id="units" hidden></span><div id="comfort" role="status"></div></div>
+</div>

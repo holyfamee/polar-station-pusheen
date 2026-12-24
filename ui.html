@@ -1,0 +1,127 @@
+﻿<!doctype html><html lang="ru"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://polar.invalid; img-src https: data:">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff4fa;color:#152e4b;font:15px 'Segoe UI';display:grid;grid-template-columns:clamp(265px,30vw,345px) 1fr;height:100vh}
+aside{background:#102743;color:white;overflow:auto}header{padding:25px 24px 0}h1{font-size:23px;margin:6px 0 0;letter-spacing:-.6px}
+small{font-size:11px;font-weight:700;letter-spacing:1.6px;color:#88dcd7}
+svg{display:block;width:100%;height:auto}.ice{display:none}.cold .ice{display:block}.cold .light{fill:#29405b}.cold .warm{opacity:0}
+section{padding:19px 24px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#percent{font-size:26px;font-weight:650}#track{height:13px;border-radius:6px;background:#38506a;margin:12px 0;overflow:hidden}#bar{height:100%;background:#59e2c3;transition:width .6s}
+.muted{color:#aec2da;font-size:13px}.stat{margin-top:22px;padding-top:17px;border-top:1px solid #ffffff24}
+main{min-width:0;padding:26px;display:flex;flex-direction:column;gap:18px;overflow:auto}
+nav{display:flex;align-items:end;gap:13px}label{font-weight:600;display:block;margin-bottom:8px}select,button,textarea{font:inherit;border:1px solid #c7d4e4;border-radius:10px;padding:11px 15px;background:white;color:inherit}select{width:142px;height:46px}
+button{background:#1864d8;color:white;border:0;cursor:pointer;font-weight:600;height:46px}button:hover{background:#1152b6}button:disabled{opacity:.55;cursor:default}
+article{background:white;border:1px solid #dfe7ef;border-radius:18px;box-shadow:0 6px 20px #163c6310;flex:1;min-height:320px;display:flex;flex-direction:column;overflow:hidden}
+.top,footer{padding:17px 22px}.top{border-bottom:1px solid #e6ecf4;font-weight:650}a{color:#175fbf;text-underline-offset:3px}.top a{font-size:13px;font-weight:500}
+#body{overflow:auto;flex:1;padding:20px 24px;line-height:1.55;overflow-wrap:anywhere}#body p{margin:0 0 9px}#body p:empty{display:none}table{border-collapse:collapse}td,th{border:1px solid #597189;padding:3px;text-align:center}img{max-width:100%;vertical-align:middle}.wrap_flex_table{display:flex;align-items:center;justify-content:space-around;flex-wrap:wrap}
+footer{border-top:1px solid #e6ecf4}textarea{flex:1;min-width:0;height:52px;resize:vertical;max-height:140px}#note{margin-top:8px;font-size:13px;color:#48637e}
+#body.empty{display:grid;place-content:center;text-align:center;color:#5a718a}.empty strong{font-size:21px;color:#173353;margin-bottom:9px}.empty button{margin:18px auto}.symbol{font-size:44px;color:#2379d7}#warning{background:#fff1d1;padding:8px}
+@media(max-height:680px){svg{max-height:210px}section,header{padding:12px 20px}main{padding:15px}.stat{margin-top:10px}}
+</style><!--scene--><script>
+const $=id=>document.getElementById(id), post=m=>chrome.webview.postMessage(m)
+let base='https://inf-ege.sdamgia.ru'
+let state,task,catalog,resolvePage,rejectPage,saving=false
+
+document.addEventListener('dragstart',e=>{if(!e.target.closest('textarea'))e.preventDefault()})
+document.addEventListener('selectstart',e=>{
+ const el=e.target.nodeType===1?e.target:e.target.parentElement
+ if(!el?.closest('#body,textarea,#license'))e.preventDefault()
+})
+document.addEventListener('keydown',e=>{
+ if(!(e.ctrlKey||e.metaKey)||e.code!=='KeyA'||e.target.closest('textarea,input'))return
+ e.preventDefault()
+ const text=$('card').open?$('body'):$('license').getClientRects().length?$('license'):null
+ if(text)getSelection().selectAllChildren(text)
+})
+function tick(now=Date.now()){
+ if(now>state.time){
+ state.power=Math.max(0,state.power-(now-state.time)/8640000)
+ state.time=now
+ }
+ let p=state.power,fmt=v=>v.toLocaleString('ru',{maximumFractionDigits:2})
+ $('percent').textContent=(p>0&&p<.001?'<0,01':fmt(p*5))+' %'
+ $('units').textContent=fmt(p)+' из 20'
+ $('chargeLight').style.opacity=p/20
+ $('bar').style.width=p*5+'%'
+ $('score').textContent=state.done.length
+ document.body.classList.toggle('cold',!p)
+ const full=p*5>=99.995
+ const high=p>=18
+ document.body.classList.toggle('full',full)
+ document.body.classList.toggle('high',high)
+ $('status').textContent=full?'Полный заряд':p?'Станция работает':'Станция замёрзла'
+ const comfort=$('comfort')
+ const message=p===0?'Спасите Пушина, он сейчас совсем замёрзнет!':p<8?'Пушин замерзает':'Пушину тепло'
+ comfort.classList.toggle('chilly',p>0&&p<8)
+ if(comfort.textContent!==message)comfort.textContent=message
+}
+function reward(id,now=Date.now()){
+ tick(now)
+ if(!eligible(id))return false
+ state.done.push(id);state.power=Math.min(20,state.power+1);tick(now);return true
+}
+function match(input,key){
+ const norm=s=>s.replace(/[\u00ad\u2060\u200b]/g,'').trim().toUpperCase().replace(/−/g,'-').replace(/[\s&;]+/g,' ')
+ return !!norm(input)&&key.split('|').some(v=>norm(input)===norm(v))
+}
+function page(path){return new Promise((ok,no)=>{resolvePage=ok;rejectPage=no;post(state.subject+path)})}
+function readCatalog(doc){
+ const map={}
+ for(const el of doc.querySelectorAll('.pcat_num')){
+  const rows=el.closest('.cat_category').querySelectorAll('.cat_children [data-id]')
+  map[+el.textContent]={
+   name:el.parentElement.textContent.replace(/^\d+\.\s*/,''),
+   topics:Array.from(rows,row=>({id:row.dataset.id,name:row.querySelector('a')?.textContent.trim(),total:parseInt(row.querySelector('.cat_count')?.textContent.replace(/\s/g,''),10)})).filter(x=>/^\d+$/.test(x.id)&&x.total>0)
+  }
+ }
+ return map
+}
+function parse(doc,n){
+ let cards=[]
+ for(const el of doc.querySelectorAll('.problem_container')){
+ let head=el.querySelector('.prob_nums'),id=head?.querySelector('a')?.textContent.trim()
+ let body=el.querySelector('.pbody'),key=el.querySelector('.answer')?.textContent.replace(/^.*?Ответ\s*:\s*/i,'').trim()
+ if(+head?.textContent.match(/Тип\s*(\d+)/)?.[1]!==n||!body||!/^\d+$/.test(id))continue
+ cards.push({id:state.subject==='math'?'math:'+id:id,sourceId:id,body,key,n})
+ }
+ return cards
+}
+function safe(node){
+ if(node.nodeType===3)return document.createTextNode(node.data.replace(/\u00ad/g,''))
+ if(node.nodeType!==1||node.matches('script,style,iframe,object,form,.answer,.solution,button,svg'))return ''
+ let tag=node.localName
+ let out=document.createElement(/^(p|div|span|table|tbody|thead|tfoot|tr|th|td|sup|sub|b|strong|em|i|u|s|img|br|a|ul|ol|li|pre|code|center|nobr|hr|blockquote|small|h[1-6])$/.test(tag)?tag:'span')
+ for(let attr of ['rowspan','colspan','width','height','alt','title','align'])if(node.hasAttribute(attr))out.setAttribute(attr,node.getAttribute(attr))
+ for(let attr of ['backgroundColor','color','textAlign','verticalAlign','fontWeight','fontStyle','fontSize','fontFamily','border','borderBottom','borderTop','borderLeft','borderRight','width','height','whiteSpace','textDecoration','margin','padding'])out.style[attr]=node.style?.[attr]||''
+ if(tag==='img'){
+  // Keep the original file and its baseline. Let the browser derive the other dimension.
+  if(node.classList.contains('tex'))out.className='tex'
+  for(const prop of ['float','vertical-align','margin-left','margin-right','margin-top','margin-bottom']){
+   const value=node.style.getPropertyValue(prop)
+   if(value&&!value.includes('url('))out.style.setProperty(prop,value)
+  }
+  if(node.hasAttribute('width')||node.style.width)out.style.height='auto'
+  else if(node.hasAttribute('height')&&!node.style.height)out.style.height=node.height+'px'
+  if(out.style.float==='right'||out.style.float==='left'){
+   out.style.maxWidth='calc(100% - '+(out.style.marginLeft||'0px')+' - '+(out.style.marginRight||'0px')+')'
+  }
+ }
+ if(node.classList.contains('wrap_flex_table'))out.className='wrap_flex_table'
+ if(tag==='a'||tag==='img'){
+ let attr=tag==='a'?'href':'src',raw=node.getAttribute(attr)
+ if(raw){
+ let url=new URL(raw,base)
+ if(/^(.*\.)?sdamgia\.ru$/.test(url.hostname)&&/^https?:$/.test(url.protocol)){
+ url.protocol='https:';out[attr]=url.href
+ }
+ }
+ }
+ for(let child of node.childNodes)out.append(safe(child))
+ return out
+}
+function warn(msg){$('warning').hidden=false;document.getElementById("warning").showPopover();$('warning').textContent=msg}
+document.addEventListener('click',e=>{let a=e.target.closest('a');if(a){e.preventDefault();if(a.href)post(a.href)}})
+const pick=a=>a[Math.floor(Math.random()*a.length)]
+/*weather*/
+/*logic*/</script></html>
+

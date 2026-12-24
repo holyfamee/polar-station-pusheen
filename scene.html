@@ -1,0 +1,103 @@
+﻿<style>
+#energy{transition:translate .3s}
+body:has(#panel:not([hidden])) #energy{translate:min(0px,calc(48vw - 565px)) 0}
+#cats button.active{border-color:#94f3dc;color:#94f3dc}
+
+[hidden]{display:none!important}
+#panel{scrollbar-width:thin;scrollbar-color:#386381 transparent}
+#warning{inset:auto auto 12px 12px;margin:0}
+.cold #mast{display:none}
+@media(max-width:980px){#solve{font-size:13px;padding:0 12px}}
+
+body{display:block;overflow:hidden;background:#050d1c;color:#ecf6ff;font:15px "Segoe UI"}
+canvas,#land{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#base{color:#ffd58b;position:absolute;left:50%;top:61%;width:min(65vw,100vh);height:auto;transform:translate(-50%,-71%)}
+.lit{fill:#ffd68b;filter:drop-shadow(0 0 6px #ffb13e)}
+.cold .lit{fill:#112237;filter:none}.cold #base{color:#132032}.cold #base .live{display:none}
+#mast{animation:pulse 2.8s infinite}@keyframes pulse{50%{opacity:.15}}
+#hud{position:absolute;inset:4vh 3vw auto;display:flex;align-items:center;gap:12px}
+body{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#world,#world *,#hud,#hud *,#panel,#panel *,img,svg,canvas,button,a{-webkit-user-drag:none}
+#world ::selection,#hud ::selection,#panel ::selection{background:transparent}
+#body,textarea,#license{user-select:text;-webkit-user-select:text}
+#body img,#body button{user-select:none;-webkit-user-select:none}
+#license{white-space:pre-wrap;font-size:12px;max-width:380px;color:#bed3e9}
+#settings details{margin-top:16px;font-size:13px;color:#a6c4df}
+#settings summary{cursor:pointer}
+#hud h1{white-space:nowrap;font-size:clamp(20px,2.1vw,34px);margin:0;font-weight:600;letter-spacing:-.7px}
+#types.themes{display:grid;grid-template-columns:1fr;gap:6px}
+#types.themes button{width:100%;height:auto;min-height:36px;border-radius:12px;padding:8px 13px;text-align:left;font-size:14px}
+#body .explain{margin-top:20px;padding:14px 18px;background:#1a354c;border-radius:12px;white-space:pre-line}
+#body .exercise{font-size:18px;white-space:pre-line;line-height:1.75}
+#subjectPicker{position:relative;width:fit-content}
+#hud #subject{display:block;background:none;border:0;border-radius:0;padding:0;height:18px;font:10px "Segoe UI";letter-spacing:3px;color:#a6c4df;box-shadow:none;transform:none}
+#hud #subjectPicker:is(:hover,:focus-within,.open) #subject{color:#e2fbff;text-shadow:0 0 8px #72dcff,0 0 16px #47aeff}
+#subjects{position:absolute;top:100%;left:-9px;z-index:5;display:grid;min-width:222px;padding:6px;border:1px solid #95d8ff44;border-radius:14px;background:#0a1a30fa;box-shadow:0 9px 28px #020e21aa}
+#subjects button{font-size:13px;text-align:left;background:none;border:0;border-radius:9px;height:36px;padding:0 12px}
+#subjects button[aria-pressed=true]{color:#8ce5ff}
+#subjects button:hover,#subjects button:focus-visible{background:#23435f}
+#hud small{font-size:10px;letter-spacing:3px;color:#a6c4df}#total{margin-left:auto;color:#c1d6e8}
+button{color:#f3faff;background:#13243bd9;border:1px solid #b5dfff42;border-radius:20px;transition:.2s}
+button:hover{background:#315571;border-color:#a9ecff;box-shadow:0 0 20px #82ceff30}
+button:active{transform:scale(.94)}
+.round{width:44px;height:44px;border-radius:50%;padding:0;font-size:21px}
+#solve{position:absolute;right:3vw;top:48%;padding:0 19px;height:54px;border-radius:28px;background:#a5f2e0;color:#0c2434;box-shadow:0 0 32px #4fc4bc44}
+#solve:hover{background:#dcfff8;transform:translateY(-2px)}
+#energy{position:absolute;left:50%;transform:translateX(-50%);bottom:8%;width:min(380px,40vw);text-shadow:0 2px 6px #061121}
+#status{font-weight:600}#percent{color:#ffe49b;font-size:23px}
+#track{position:relative;overflow:visible;padding:4px;height:24px;border:1px solid #acbfd599;background:#050c1b;border-radius:7px;box-shadow:0 5px 25px #070d18}
+#track:after{content:'';position:absolute;right:-6px;top:5px;height:12px;width:4px;background:#a0b0c4;border-radius:0 3px 3px 0}
+#bar{background:linear-gradient(#fff4a8,#ffce43 65%,#ffa820);box-shadow:0 0 16px #ffc338bb;border-radius:3px}
+#cells{position:absolute;inset:4px;background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 2px),#10162699 calc(5% - 2px) 5%)}
+#panel,dialog{background:#09172bec;border:1px solid #9dcce53d;border-radius:26px;box-shadow:0 16px 70px #0006;backdrop-filter:blur(19px);color:white;padding:22px}
+#panel{position:absolute;right:2vw;top:50%;transform:translateY(-50%);width:350px;max-height:94vh;overflow:auto;animation:slide .3s ease-out}
+@keyframes slide{from{opacity:0;translate:36px 0}}
+h2{font-size:20px;margin:0}#panel p,#settings p{color:#b4cede;line-height:1.55}
+.grid{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:15px auto}
+.grid button{border-radius:50%;width:51px;height:51px;padding:0;background:radial-gradient(circle at 30% 16%,#c9ffff40,transparent 40%),linear-gradient(145deg,#2c516899,#16365333);border-color:#a8eaff55;box-shadow:inset 0 -3px 8px #90dfff21;animation:pop .28s backwards}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.8)}}
+.grid button:hover,.grid .active{border-color:#92ffe6;background-color:#377576}
+#ids button{font-size:13px;position:relative}
+#ids .done{border-color:#71efb1;color:#92ffd6}#ids .done:after{content:'✓';position:absolute;bottom:2px;left:43%}
+#cats button{font-size:13px;padding:7px 12px;height:auto;margin:2px}
+dialog{width:390px}dialog::backdrop{background:#03091688}
+#card{width:min(760px,88vw);height:89vh;padding:0}
+#card article{height:100%;background:transparent;border:0}
+#card .top,#card footer{border-color:#9dcce53d}
+#card a{color:#93dcff}#card #note{color:#bed7ea}
+#card textarea{background:#10263d;color:white;border:1px solid #49617c}
+#card textarea::placeholder{color:#a6bdd1}
+#body img{background:white}
+#ids .done{background-color:#116042}
+#ids .viewed{background-color:#8f273b;border-color:#ff8793;color:white}
+#ids .viewed:after{content:'×';position:absolute;bottom:2px;left:44%}
+#check{background:#1963ce}#warning{position:fixed;bottom:8px;left:12px;color:#302600;border-radius:12px;z-index:5}
+#reset{color:#ffb4a8}#back{margin-top:12px}#cats{max-height:17vh;overflow:auto}#ids{gap:7px}
+@media(max-height:650px){.grid{gap:6px}.grid button{width:43px;height:43px}#energy{bottom:4%}#panel{padding:15px}}
+</style>
+<div id="world"><canvas id="sky"></canvas>
+<svg id="land" viewBox="0 0 1440 900" preserveAspectRatio="none">
+<defs>
+<linearGradient id="snow" x2="0" y2="1"><stop stop-color="#647b99"/><stop offset=".23" stop-color="#354a69"/><stop offset="1" stop-color="#071121"/></linearGradient>
+<linearGradient id="bank" x2=".2" y2="1"><stop stop-color="#344562"/><stop offset="1" stop-color="#091324"/></linearGradient>
+<filter id="grain"><feTurbulence baseFrequency=".67" numOctaves="3" stitchTiles="stitch"/></filter>
+</defs>
+<path fill="#506582" d="M0 386L92 372 148 402 198 396 324 454 430 422 544 458 620 440 698 452 868 405 1001 425 1142 366 1212 380 1340 318 1440 305V590H0"/>
+<path fill="#223451" d="M0 392L92 372 44 407 107 390 176 429 198 396 225 428 310 451 289 481 430 422 375 459 553 474 868 405 820 443 1044 451 1142 366 1123 413 1202 394 1340 318 1276 387 1376 334 1440 305V575H0"/>
+<path fill="#12223b" d="M0 416L60 403 125 444 169 435 317 486 491 463 662 501 877 447 971 463 1158 424 1215 441 1332 374 1440 366V575H0"/>
+<g opacity=".22" fill="#8da7c3"><path d="M42 372L107 390 125 444 72 408zM198 396L310 451 250 430zM430 422L491 463 375 459zM868 405L1001 425 914 444zM1142 366L1212 380 1123 413zM1340 318L1440 305 1376 334z"/></g>
+<path fill="url(#snow)" d="M0 486Q143 459 285 502T693 495Q1131 438 1440 482V900H0"/>
+<path fill="#192b47" d="M0 523Q223 484 581 543L259 540 0 588M1440 483L999 522 1327 511 1440 533"/>
+<path fill="#8194af" opacity=".35" d="M0 610Q343 495 826 561T1440 526Q1251 650 725 580T0 610"/>
+<g opacity=".2" fill="#6882a5"><path d="M0 590L158 552 271 569 190 579zM1040 548l162-28 238 20-124 22zM128 670l110-38 112 22-98 5zM1110 655l132-28 154 44-131-14z"/></g>
+<path fill="url(#bank)" d="M0 587Q212 542 494 684Q259 623 0 731M1440 540Q1194 552 935 688Q1229 590 1440 675"/>
+<path fill="#0b162a" d="M0 707Q197 603 413 711L164 671 0 773M1440 686Q1222 610 1033 737Q1264 672 1440 795"/>
+<rect width="1440" height="900" filter="url(#grain)" opacity=".055"/>
+</svg>
+<canvas id="farSnow"></canvas><!--house--><canvas id="flakes"></canvas></div>
+<div id="hud"><div><div id="subjectPicker"><button id="subject" aria-expanded="false" aria-controls="subjects">ЕГЭ · ИНФОРМАТИКА</button><div id="subjects" hidden><button data-subject="inf">Информатика</button><button data-subject="math">Математика (профиль)</button><button data-subject="calc">Матан · Демидович</button><button data-subject="zor">Матан · Зорич</button></div></div><h1>Полярная станция Пушина</h1></div><div id="total">Решено · <b id="score">0</b></div><button class="round" id="sound" title="Включить или выключить звук">♫</button><button class="round" id="gear" title="Настройки">⚙</button></div>
+<div id="panel" hidden><div class="row"><h2 id="heading">Задания ЕГЭ</h2><button class="round" id="close">×</button></div><div id="types" class="grid"></div><div id="list" hidden><p id="topic"></p><div id="cats"></div><div class="grid" id="ids"></div><div class="row"><button id="prev">←</button><span id="pages"></span><button id="next">→</button></div><button id="back">‹ Все типы</button></div></div>
+<dialog id="settings"><div class="row"><h2>Настройки</h2><button class="round" onclick="this.closest('dialog').close()">×</button></div><p>Шум</p><input id="volume" type="range" min="0" max="100" style="width:100%"><p>Музыка</p><input id="music" type="range" min="0" max="100" style="width:100%"><p>Прочее</p><input id="catVolume" type="range" min="0" max="100" style="width:100%"><p>Сброс удалит список решённых задач и установит заряд на 50 %.</p><button id="reset">Сбросить прогресс</button><button id="cancel" hidden>Отмена</button><details><summary>О программе · 0.1.0</summary><p>Полярная станция Пушина</p><p>Прогресс и настройки сохраняются в текущей учётной записи Windows на этом компьютере.</p><details><summary>Лицензия Microsoft WebView2</summary><div id="license"><!--license--></div></details></details></dialog>
+<div id="warning" popover="manual" hidden></div>
+<dialog id="card"><article><div class="row top"><span id="title"></span><div id="zoomTools"><button id="minus" title="Уменьшить условие">−</button><button id="normal" title="Сбросить масштаб">100%</button><button id="plus" title="Увеличить условие">+</button></div><a id="source" title="Открыть на Решу ЕГЭ. За нерешённую задачу после просмотра заряд не начисляется">Решение ↗</a><button class="round" onclick="$('card').close()">×</button></div>
+<div id="body"></div><footer><label for="input">Ваш ответ</label><div class="row"><textarea id="input" placeholder="Введите ответ"></textarea><button id="check">Проверить</button></div><div id="note"></div></footer></article></dialog>

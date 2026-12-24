@@ -1,0 +1,147 @@
+﻿<svg id="charged" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1774 887">
+<defs>
+<style>
+path[fill="url(#glass)"],path[fill="#ffce7c"]{transition:filter .5s}
+svg:target path[fill="url(#glass)"],svg:target path[fill="#ffce7c"]{filter:brightness(1.36) drop-shadow(0 0 9px #ffcd55) drop-shadow(0 0 20px #ffac3299)}
+</style>
+<linearGradient id="drift" x2="0" y2="1"><stop stop-color="#536c8d"/><stop offset=".36" stop-color="#344967"/><stop offset=".76" stop-color="#344967" stop-opacity=".26"/><stop offset="1" stop-color="#344967" stop-opacity="0"/></linearGradient>
+<linearGradient id="shore"><stop stop-color="white" stop-opacity="0"/><stop offset=".021" stop-color="white"/><stop offset=".98" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+<mask id="driftMask" maskUnits="userSpaceOnUse" x="0" y="780" width="1774" height="107"><rect x="0" y="780" width="1774" height="107" fill="url(#shore)"/></mask>
+<linearGradient id="glass" x2=".12" y2="1"><stop stop-color="#df8645"/><stop offset=".26" stop-color="#ffb562"/><stop offset=".85" stop-color="#ffe2a0"/><stop offset="1" stop-color="#ffd18a"/></linearGradient>
+<linearGradient id="snowcap" x1=".2" y1="0" x2=".28" y2="1"><stop stop-color="#e0eefe"/><stop offset=".36" stop-color="#bcd3ec"/><stop offset=".76" stop-color="#92afcf"/><stop offset="1" stop-color="#728ead"/></linearGradient>
+<linearGradient id="iceEdge" x2=".95" y2=".15"><stop stop-color="#6683a7"/><stop offset=".48" stop-color="#a1bbd9"/><stop offset="1" stop-color="#536e92"/></linearGradient>
+<linearGradient id="cladding" x1="0" y1=".1" x2=".84" y2=".9"><stop stop-color="#4f6684"/><stop offset=".43" stop-color="#354e6e"/><stop offset="1" stop-color="#1b304d"/></linearGradient>
+<linearGradient id="shaded" x1=".12" y1="0" x2=".32" y2="1"><stop stop-color="#132139"/><stop offset=".55" stop-color="#314560"/><stop offset="1" stop-color="#1b2c47"/></linearGradient>
+<linearGradient id="alloy" x2=".36" y2="1"><stop stop-color="#829ab6"/><stop offset=".27" stop-color="#566f90"/><stop offset=".78" stop-color="#344b68"/><stop offset="1" stop-color="#263952"/></linearGradient>
+<linearGradient id="rib" x2="1" y2="0"><stop stop-color="#788fa9"/><stop offset=".22" stop-color="#536e8a"/><stop offset=".86" stop-color="#364e6d"/><stop offset="1" stop-color="#1b3048"/></linearGradient>
+<linearGradient id="redShade" x2=".8" y2=".8"><stop stop-color="#ac5151"/><stop offset=".6" stop-color="#843e48"/><stop offset="1" stop-color="#512a40"/></linearGradient>
+<radialGradient id="receiver" cx=".28" cy=".2" r=".86"><stop stop-color="#9eb4d1"/><stop offset=".55" stop-color="#748da9"/><stop offset="1" stop-color="#415876"/></radialGradient>
+<linearGradient id="eaves" x2="0" y2="1"><stop stop-color="#0b182c" stop-opacity=".8"/><stop offset="1" stop-color="#0b182c" stop-opacity="0"/></linearGradient>
+<pattern id="seams" width="56" height="100" patternUnits="userSpaceOnUse"><path stroke="#10223d" stroke-width="3" d="M1 0v100"/><path stroke="#85a6c4" stroke-width="2" d="M4 0v100"/></pattern>
+<g id="motor">
+<path fill="#142339" d="M-112-28l30-37H73l32 27v77L71 67H-78l-34-33z"/>
+<path fill="url(#alloy)" d="M-84-50H64l24 23v63L68 55H-84z"/>
+<path fill="url(#rib)" d="M-84-50H64l24 23H-84z"/>
+<path fill="url(#shaded)" d="M-84-50l31 23v64l-31 18-21-19v-64zM-25-17h92v59h-92z"/>
+<path fill="#ffc16a" d="M-14-10h69v8h-69zm0 17h69v8h-69zm0 17h69v8h-69z"/>
+</g>
+<g id="vent"><path fill="url(#steel)" d="M0 0h110v56H0z"/><path stroke="#51647c" stroke-width="6" d="M8 12h94M8 27h94M8 42h94"/></g>
+
+<linearGradient id="steel" x2=".28" y2="1"><stop stop-color="#293b58"/><stop offset="1" stop-color="#101e36"/></linearGradient>
+<linearGradient id="paint" x2=".2" y2="1"><stop stop-color="#cb6856"/><stop offset="1" stop-color="#803643"/></linearGradient>
+<radialGradient id="warm"><stop stop-color="#ffaf54" stop-opacity=".42"/><stop offset="1" stop-color="#ffa44d" stop-opacity="0"/></radialGradient>
+<linearGradient id="foot" x2="0" y2="1"><stop stop-color="#122038" stop-opacity="0"/><stop offset="1" stop-color="#101b33" stop-opacity=".82"/></linearGradient>
+</defs>
+<!-- Signal mast and dish -->
+<g stroke="#25354d" stroke-width="13" fill="none">
+<path d="M1004 239V93m68-30v149m-62 2 47-105h30l46 116m-97-72h70m-60-30 65 88m-16-88-67 88"/>
+<path stroke-width="30" d="M1225 251l29-102"/>
+</g>
+<path fill="url(#paint)" d="M1041 61V37a31 29 0 1 1 62 0v24zm-9 49h80v19h-80z"/>
+<path fill="#24354c" d="M1142 86Q1128 258 1315 238Z"/>
+<ellipse cx="1243" cy="137" rx="133" ry="61" transform="rotate(43 1243 137)" fill="url(#receiver)" stroke="#bbcee4" stroke-width="10"/>
+<path fill="url(#cladding)" d="M1146 73l192 118q-4 63-112-7z"/>
+<path stroke="#21334b" stroke-width="14" d="M1243 145l78-66"/><circle cx="1326" cy="77" r="20" fill="#435979"/>
+<path fill="#d5e7fb" opacity=".27" d="M1149 81l77 36 88 71-104-57z"/>
+<!-- Tower -->
+<path fill="url(#shaded)" d="M901 297l113-82h138l180 71v300H918z"/>
+<path fill="url(#cladding)" d="M944 294h347v228H944z"/>
+<path fill="#263951" d="M1202 286l89 10v190l-89-85z"/>
+<path fill="url(#steel)" opacity=".66" d="M944 316l253-26 94 24v32l-96-23-251 35z"/>
+<path fill="url(#paint)" d="M944 388l183-23 164 16v25l-164-17-183 21zm170 0h32v123h-32zm130 0h25v120h-25z"/>
+<path fill="#152339" d="M1014 315l196-12 84 15v55l-95-8-185 10z"/>
+<path fill="url(#glass)" d="M1033 328l34-3v34l-34 4zm48-4 43-3v35l-43 2zm57-3h67v34h-67zm81 2 30 3v32l-30-2zm41 5 20 3v30l-20-2z"/>
+<path fill="url(#alloy)" d="M891 303l85-66 89-19 87 7 28 25 139 14 46 36-8 29-154-28-157 8-156 30z"/>
+<!-- Tower roof: the crest and the blue snow lip meet along the same edge. -->
+<path fill="url(#iceEdge)" d="M891 295L972 253 1061 236 1148 239 1220 251 1315 261 1361 296 1364 311 1291 297 1201 286 1111 287 1016 302 888 320Z"/>
+<path fill="url(#snowcap)" d="M888 309L934 264Q974 223 1011 217L1089 210Q1114 209 1146 224L1195 242 1283 249 1325 266 1361 299 1284 282 1207 272 1143 271 1065 278 968 291Z"/>
+<path fill="#eaf5ff" opacity=".68" d="M899 298L934 264Q974 223 1011 217L1089 210 1038 222 992 233 947 263Z"/>
+<path fill="#7898bc" opacity=".6" d="M982 281L1058 246 1116 235 1164 248 1098 249Z M1188 252L1283 249 1325 266 1272 257Z"/>
+<path fill="#253952" d="M1046 309l157-8 154 28-150-15z"/>
+<!-- Main shell -->
+<path fill="url(#shaded)" d="M39 715L270 448 455 418V351L522 318 624 345V419H735L798 363 908 371 972 410 1090 463H1254L1290 435 1376 421V359H1419V418H1544L1579 496 1688 514 1718 558V823H39Z"/>
+<path fill="url(#alloy)" d="M455 348H624V420H455Z M1376 359H1419V417H1376Z"/>
+<path fill="url(#cladding)" d="M277 439H1088V659H265Z M1260 447H1546V650H1260Z"/>
+<path fill="url(#seams)" opacity=".34" d="M754 486H1092V645H754Z M1214 480H1469V645H1214Z"/>
+<path fill="url(#paint)" d="M390 438H1090V484H390Z M1260 448H1523V492H1260Z M455 346H624V368H455Z"/>
+<path fill="url(#eaves)" d="M390 484H1090V536H390Z M1260 492H1523V543H1260Z"/>
+<use href="#vent" x="471" y="350"/>
+<path fill="url(#cladding)" d="M189 520L271 448 350 427 410 442 392 481Z"/>
+<path fill="url(#alloy)" d="M39 719l151-202 240-54-165 256z"/>
+<path fill="url(#cladding)" d="M39 719l190-141 201-115-165 256z"/>
+<path fill="#17283c" opacity=".35" d="M229 578L430 463 265 719H189Z"/>
+<path fill="#f69764" opacity=".45" d="M781 460h309v6H781zm489 7h196v6h-196z"/>
+<path fill="url(#rib)" d="M1128 410L1143 407V503L1128 501Z M950 414L943 468 925 459 933 412Z"/>
+<!-- Independent drifts, drawn in front of the ribs and behind the windows. -->
+<path fill="url(#snowcap)" d="M39 718L84 658 157 625Q191 608 230 609L268 613 286 622 204 632 149 652 105 694Z"/>
+<path fill="url(#iceEdge)" d="M39 718L105 694 149 652 204 632 286 622 264 633 185 649 121 684 101 704Z"/>
+<path fill="#daeafa" opacity=".74" d="M62 687L84 658 157 625 189 615 111 655Z"/>
+<path fill="url(#snowcap)" d="M162 555L202 511Q219 495 258 487L339 470 392 477 322 494 252 507Z"/>
+<path fill="url(#iceEdge)" d="M162 555L252 507 322 494 392 477 358 496 276 513 228 535Z"/>
+<!-- West vent hood -->
+<path fill="url(#snowcap)" d="M445 354L482 324 523 312 568 316 607 331 634 354 584 345 531 340 490 346Z"/>
+<path fill="#e6f4ff" opacity=".65" d="M445 354L482 324 523 312 568 316 525 319 487 333Z"/>
+<!-- Continuous main roof -->
+<path fill="#1c2c44" opacity=".55" d="M266 468L382 427 1091 438 1091 468 941 454 815 478 689 461 412 463Z"/>
+<path fill="url(#iceEdge)" d="M259 469L308 429 372 409 496 410 660 415 813 394 990 414 1056 423 1092 458 1016 451 939 451 848 462 822 470 803 459 733 451 589 443 460 448 405 456 348 439Z"/>
+<path fill="url(#snowcap)" d="M259 469L286 429Q309 404 355 402L419 410 469 399 586 406 692 407 750 401 793 367Q817 356 853 364L906 372 937 397 1011 407Q1050 411 1068 431L1092 450 1006 440 943 443 860 452 806 446 738 443 671 433 579 435 472 432 405 447 355 432 316 441Z"/>
+<path fill="#e3f2ff" opacity=".72" d="M259 469L286 429Q309 404 355 402L419 410 344 411 303 428Z M750 401L793 367Q817 356 853 364L906 372 818 370Z"/>
+<path fill="#7595b8" opacity=".55" d="M443 419L487 410 594 418 663 413 610 428 534 426Z M774 413L823 386 904 393 937 397 876 399 839 411 941 425 983 429 901 433Z"/>
+<!-- East roof -->
+<path fill="url(#iceEdge)" d="M1250 467L1301 431 1521 417 1561 453 1460 444 1392 453 1325 454Z"/>
+<path fill="url(#snowcap)" d="M1250 461L1286 424 1342 405Q1362 399 1404 405L1462 412 1514 406 1544 417 1565 447 1510 436 1450 434 1383 446 1332 444Z"/>
+<path fill="#dbeefe" opacity=".65" d="M1250 461L1286 424 1342 405 1385 404 1301 428Z"/>
+<path fill="url(#snowcap)" d="M1371 365L1382 352 1407 351 1425 365Z"/>
+<ellipse cx="939" cy="557" rx="157" ry="97" fill="url(#warm)"/>
+<path fill="#14253c" d="M226 582l30-44h62l-29 44zM850 528l18-25h141l23 24v68H850zm468-6h72v92h-72z"/>
+<path fill="url(#glass)" d="M244 573l18-26h19l-16 26zm29 0 16-26h15l-16 26zm605-52h37v56h-37zm48 0h36v56h-36zm47 0h36v56h-36zm361 16h40v26h-40zm0 36h40v24h-40z"/>
+<path fill="url(#redShade)" d="M1067 649v-109l40-24h76l30 25v108z"/>
+<use href="#vent" x="1084" y="553"/>
+<path fill="url(#snowcap)" d="M1065 545l32-30 61-8 53 35-85-9z"/>
+<path fill="url(#rib)" d="M804 486H841V644H804Z M1036 489H1060V641H1036Z M1278 492H1303V639H1278Z"/>
+<path fill="url(#eaves)" d="M804 486h37v45h-37zM1036 489h24v45h-24zM1278 492h25v45h-25z"/>
+<!-- Basement -->
+<path fill="url(#steel)" d="M260 656h1280v168H260z"/>
+<path stroke="#61728b" stroke-width="11" d="M269 654h1171M260 680h186m339-4h624"/>
+<use href="#vent" x="140" y="731"/><use href="#vent" x="333" y="735"/>
+<path fill="#0c192e" opacity=".64" d="M283 685l234 1 152 33-355-14zm823-7 327 1-51 49z"/>
+<use href="#motor" x="589" y="766"/><use href="#motor" x="1294" y="766"/>
+<path fill="#0e1c30" d="M741 721l30-28h340l29 28v73l-21 17H766l-25-21z"/>
+<path fill="url(#paint)" d="M748 720l25-25h336l23 24v68l-20 15H771l-23-18z"/>
+<path fill="#ed936b" d="M748 720l25-25h336l-13 7H778z"/>
+<path fill="#652e3b" d="M748 783l26 10h334l24-16v10l-20 15H771z"/>
+<path fill="#101d32" stroke="#e5bc7b" stroke-width="6" d="M779 726l14-15h292l19 15v48l-15 12H793l-14-12z"/>
+<path stroke="#402638" stroke-width="7" stroke-linecap="round" d="M763 735v23m354-23v23"/>
+<!-- Airlock -->
+<path fill="url(#redShade)" d="M1421 549l75-64h165l51 56v264h-291z"/>
+<path fill="url(#shaded)" d="M1503 556l50-42h101l38 40v163h-189z"/>
+<path fill="url(#paint)" d="M1551 692V578l18-18h65l17 18v114z"/>
+<path fill="#ffce7c" d="M1580 583h40v35h-40z"/>
+<path fill="url(#eaves)" d="M1421 542L1552 497 1672 493 1712 541V566L1645 531H1559L1466 565 1421 585Z"/>
+<path fill="url(#iceEdge)" d="M1415 542L1500 502 1666 489 1714 543 1645 514 1553 516 1466 544 1415 548Z"/>
+<path fill="url(#snowcap)" d="M1415 542L1459 504 1535 481Q1581 471 1624 480L1673 487 1715 535 1646 507 1560 506 1500 520 1465 537Z"/>
+<path fill="#e1efff" opacity=".72" d="M1415 542L1459 504 1535 481 1577 477 1469 510Z"/>
+<path fill="#ffcc84" opacity=".29" d="M1580 583L1618 583 1580 613Z"/>
+<path stroke="#e8976e" stroke-width="4" fill="none" d="M1553 688V579L1570 561H1632"/>
+<path fill="#263951" d="M1623 638H1642V647H1623Z"/>
+<path fill="#142339" d="M1544 690h128l101 135h-233z"/>
+<path stroke="#879fb9" stroke-width="9" d="M1540 700h147m-147 22h160m-160 22h178m-178 22h191m-191 22h208"/>
+<path stroke="#ae7260" stroke-width="10" fill="none" d="M1539 697v-62h32l82 105v70m29-118v-57h23l64 95v73"/>
+<!-- Bay window and cat -->
+<path fill="#0f1b30" opacity=".65" d="M420 536l382-26v159l-67 31H508l-88-46z"/>
+<path fill="url(#paint)" d="M419 504l80-45h215l66 47v145l-65 30H485l-66-34z"/>
+<path fill="url(#redShade)" d="M714 459l66 47v145l-65 30z"/>
+<path fill="#df8362" d="M419 504l80-45h215l-214 10z"/>
+<path fill="#17283c" d="M434 507l60-36h223l47 38v127l-47 24H490l-56-26z"/>
+<path fill="url(#glass)" d="M449 525l35-9v124l-35-17zm54-14h214v137H503zm230 6 20 8v100l-20 11zM513 483h187l12 16H507z"/>
+<path fill="url(#redShade)" d="M504 627q98-20 212 0v21H504z"/>
+<path fill="#fff5c3" opacity=".28" d="M449 525l35-9v28l-35 42zm284-8 20 8v19l-20 23z"/>
+<path fill="url(#foot)" d="M39 756h1501l153 66-1654 4z"/>
+<!-- Ground contact. The opaque crest covers the foot of the wall, then fades into the terrain. -->
+<g mask="url(#driftMask)">
+<path fill="url(#drift)" d="M0 832L31 814Q61 789 105 800L143 804 178 793Q195 787 221 795L303 809 361 805 417 795 485 810 551 816 628 808 714 818 832 812 936 816 1059 812 1127 819 1230 808 1345 813 1412 798Q1445 786 1484 798L1545 813 1619 811 1672 807 1734 812 1774 825V887H0Z"/>
+<path fill="#7892b1" opacity=".44" d="M0 832L31 814Q61 789 105 800L143 804 82 803 47 811Z M303 809L417 795 485 810 419 802Z M1345 813L1412 798Q1445 786 1484 798L1545 813 1443 799Z M1619 811L1672 807 1734 812 1774 825 1696 814Z"/>
+<path fill="#273d5b" opacity=".55" d="M143 804L178 793 211 799 170 812Z M470 817L628 808 714 818 605 816Z M1127 819L1230 808 1297 811 1211 822Z M1477 813L1545 813 1619 811 1546 822Z"/>
+</g>
+</svg>
+
