@@ -206,7 +206,10 @@ window.addEventListener('wheel',e=>{
 function openCard(item){
  task=item
  $('input').value=''
- $('note').textContent=state.done.includes(item.id)?'Уже решено. Можно потренироваться ещё раз.':state.viewed.includes(item.id)?'Решение открыто. Тренировка без заряда.':'Несколько значений разделяйте пробелами или переносами строк.'
+ const multi=!item.ref&&multipleAnswers(item.key)
+ $('answerHint').hidden=!multi
+ $('input').placeholder=multi?'Например, 12 7':'Введите ответ'
+ $('note').textContent=state.done.includes(item.id)?'Уже решено. Можно потренироваться ещё раз.':state.viewed.includes(item.id)?'Решение открыто. Тренировка без заряда.':''
  $('title').textContent=item.explanation?item.author+' · № '+item.ref:'Задание '+item.n+'  ·  № '+item.number
  const link=$('source')
  link.textContent=item.explanation?'Решение':'Решение ↗'
@@ -279,6 +282,28 @@ async function shot(i){
 }
 async function test(){
  init()
+ const sample=document.createElement('div')
+ sample.innerHTML='<span>Ответ: <b>а)</b> 12;</span><br><span>б)&nbsp;7</span>'
+ const key=answerText(sample)
+ for(const [input,expected,valid] of [
+  ['12 7',key,true],['7 12',key,false],['127',key,false],['12',key,false],
+  ['а) 12; б) 7',key,true],['x y','а) x; б) y',true],['3,5 -4','а) 3,5;б) −4',true],
+  ['1 2 3','а)1 б)2 в)3',true],['5 9','1) 5; 2) 9',true],
+  ['12\n7','12&7|7&12',true],['12 7','127',false],['5','4|5',true],
+  ['(2;3)','(2;3)',true],['','а) 1; б) 2',false]
+ ])if(match(input,expected)!==valid)throw Error('answer '+input)
+ if(!multipleAnswers(key)||multipleAnswers('123|321'))throw Error('multi-answer hint')
+ const body=document.createElement('p')
+ body.textContent='а) Найдите 6 + 6.  б) Найдите 10 − 3.'
+ openCard({id:'demo',sourceId:'1',n:1,number:1,body,key})
+ if($('answerHint').hidden)throw Error('missing hint')
+ $('input').value='7 12';$('check').click()
+ if($('answerHint').hidden||state.done.length)throw Error('wrong order')
+ $('input').value='12 7';$('check').click()
+ if(!state.done.includes('demo'))throw Error('multipart check')
+ $('card').close()
+ await new Promise(ok=>setTimeout(ok,250))
+ state=fresh()
  task={id:'a'}
  $('source').onclick()
  if(reward('a')||!state.viewed.includes('a'))throw Error('viewed')

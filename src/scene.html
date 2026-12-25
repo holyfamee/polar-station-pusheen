@@ -1,4 +1,4 @@
-﻿<style>
+<style>
 #energy{transition:translate .3s}
 body:has(#panel:not([hidden])) #energy{translate:min(0px,calc(48vw - 565px)) 0}
 #cats button.active{border-color:#94f3dc;color:#94f3dc}
@@ -64,7 +64,7 @@ dialog{width:390px}dialog::backdrop{background:#03091688}
 #card{width:min(760px,88vw);height:89vh;padding:0}
 #card article{height:100%;background:transparent;border:0}
 #card .top,#card footer{border-color:#9dcce53d}
-#card a{color:#93dcff}#card #note{color:#bed7ea}
+#card a{color:#93dcff}#answerHint{display:block;color:#9bdcff;font-size:13px;margin:4px 0 8px}#note:empty{display:none}#card #note{color:#bed7ea}
 #card textarea{background:#10263d;color:white;border:1px solid #49617c}
 #card textarea::placeholder{color:#a6bdd1}
 #body img{background:white}
@@ -97,7 +97,7 @@ dialog{width:390px}dialog::backdrop{background:#03091688}
 <canvas id="farSnow"></canvas><!--house--><canvas id="flakes"></canvas></div>
 <div id="hud"><div><div id="subjectPicker"><button id="subject" aria-expanded="false" aria-controls="subjects">ЕГЭ · ИНФОРМАТИКА</button><div id="subjects" hidden><button data-subject="inf">Информатика</button><button data-subject="math">Математика (профиль)</button><button data-subject="calc">Матан · Демидович</button><button data-subject="zor">Матан · Зорич</button></div></div><h1>Полярная станция Пушина</h1></div><div id="total">Решено · <b id="score">0</b></div><button class="round" id="sound" title="Включить или выключить звук">♫</button><button class="round" id="gear" title="Настройки">⚙</button></div>
 <div id="panel" hidden><div class="row"><h2 id="heading">Задания ЕГЭ</h2><button class="round" id="close">×</button></div><div id="types" class="grid"></div><div id="list" hidden><p id="topic"></p><div id="cats"></div><div class="grid" id="ids"></div><div class="row"><button id="prev">←</button><span id="pages"></span><button id="next">→</button></div><button id="back">‹ Все типы</button></div></div>
-<dialog id="settings"><div class="row"><h2>Настройки</h2><button class="round" onclick="this.closest('dialog').close()">×</button></div><p>Шум</p><input id="volume" type="range" min="0" max="100" style="width:100%"><p>Музыка</p><input id="music" type="range" min="0" max="100" style="width:100%"><p>Прочее</p><input id="catVolume" type="range" min="0" max="100" style="width:100%"><p>Сброс удалит список решённых задач и установит заряд на 50 %.</p><button id="reset">Сбросить прогресс</button><button id="cancel" hidden>Отмена</button><details><summary>О программе · 0.1.0</summary><p>Полярная станция Пушина</p><p>Прогресс и настройки сохраняются в текущей учётной записи Windows на этом компьютере.</p><details><summary>Лицензия Microsoft WebView2</summary><div id="license"><!--license--></div></details></details></dialog>
+<dialog id="settings"><div class="row"><h2>Настройки</h2><button class="round" onclick="this.closest('dialog').close()">×</button></div><p>Шум</p><input id="volume" type="range" min="0" max="100" style="width:100%"><p>Музыка</p><input id="music" type="range" min="0" max="100" style="width:100%"><p>Прочее</p><input id="catVolume" type="range" min="0" max="100" style="width:100%"><p>Сброс удалит список решённых задач и установит заряд на 50 %.</p><button id="reset">Сбросить прогресс</button><button id="cancel" hidden>Отмена</button><details><summary>О программе · 0.1.1</summary><p>Полярная станция Пушина</p><p>Прогресс и настройки сохраняются в текущей учётной записи Windows на этом компьютере.</p><details><summary>Лицензия Microsoft WebView2</summary><div id="license"><!--license--></div></details></details></dialog>
 <div id="warning" popover="manual" hidden></div>
 <dialog id="card"><article><div class="row top"><span id="title"></span><div id="zoomTools"><button id="minus" title="Уменьшить условие">−</button><button id="normal" title="Сбросить масштаб">100%</button><button id="plus" title="Увеличить условие">+</button></div><a id="source" title="Открыть на Решу ЕГЭ. За нерешённую задачу после просмотра заряд не начисляется">Решение ↗</a><button class="round" onclick="$('card').close()">×</button></div>
-<div id="body"></div><footer><label for="input">Ваш ответ</label><div class="row"><textarea id="input" placeholder="Введите ответ"></textarea><button id="check">Проверить</button></div><div id="note"></div></footer></article></dialog>
+<div id="body"></div><footer><label for="input">Ваш ответ</label><span id="answerHint" hidden>Введите ответы по порядку через пробел, без букв и номеров пунктов.</span><div class="row"><textarea id="input" aria-describedby="answerHint note" placeholder="Введите ответ"></textarea><button id="check">Проверить</button></div><div id="note"></div></footer></article></dialog>

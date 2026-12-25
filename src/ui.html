@@ -60,9 +60,29 @@ function reward(id,now=Date.now()){
  if(!eligible(id))return false
  state.done.push(id);state.power=Math.min(20,state.power+1);tick(now);return true
 }
+function answerText(el){
+ if(!el)return ''
+ const copy=el.cloneNode(true)
+ for(const br of copy.querySelectorAll('br'))br.replaceWith(' ')
+ for(const block of copy.querySelectorAll('p,div,tr,td,li'))block.append(' ')
+ return copy.textContent.replace(/[\u00ad\u2060\u200b]/g,'').replace(/^\s*Ответ\s*:\s*/i,'').trim()
+}
+function answerParts(raw){
+ const s=raw.replace(/[\u00ad\u2060\u200b]/g,'').trim().toUpperCase().replace(/−/g,'-')
+ // Strip only a series of labels. Preserve parentheses and decimal commas in values.
+ const labels=[...s.matchAll(/(?:^|[\s;&,]+)\(?([А-ЯЁA-Z]|\d{1,2})\)\s*/gu)]
+ if(labels.length>=2&&labels[0].index===0){
+  const parts=labels.map((m,i)=>s.slice(m.index+m[0].length,labels[i+1]?.index).trim())
+  if(parts.every(Boolean))return parts.map(part=>part.replace(/[\s&;]+/g,' ')).join(' ')
+ }
+ return s.replace(/[\s&;]+/g,' ').trim()
+}
 function match(input,key){
- const norm=s=>s.replace(/[\u00ad\u2060\u200b]/g,'').trim().toUpperCase().replace(/−/g,'-').replace(/[\s&;]+/g,' ')
- return !!norm(input)&&key.split('|').some(v=>norm(input)===norm(v))
+ const value=answerParts(input)
+ return !!value&&key.split('|').some(option=>value===answerParts(option))
+}
+function multipleAnswers(key){
+ return !!key&&key.split('|').some(option=>answerParts(option).includes(' '))
 }
 function page(path){return new Promise((ok,no)=>{resolvePage=ok;rejectPage=no;post(state.subject+path)})}
 function readCatalog(doc){
@@ -80,7 +100,7 @@ function parse(doc,n){
  let cards=[]
  for(const el of doc.querySelectorAll('.problem_container')){
  let head=el.querySelector('.prob_nums'),id=head?.querySelector('a')?.textContent.trim()
- let body=el.querySelector('.pbody'),key=el.querySelector('.answer')?.textContent.replace(/^.*?Ответ\s*:\s*/i,'').trim()
+ let body=el.querySelector('.pbody'),key=answerText(el.querySelector('.answer'))
  if(+head?.textContent.match(/Тип\s*(\d+)/)?.[1]!==n||!body||!/^\d+$/.test(id))continue
  cards.push({id:state.subject==='math'?'math:'+id:id,sourceId:id,body,key,n})
  }
