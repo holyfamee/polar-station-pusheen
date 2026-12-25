@@ -19,7 +19,7 @@ foreach($dll in 'Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinFor
  if($dll -ne 'WebView2Loader.dll'){$flags+="/reference:$lib\$dll"}
  $flags+="/resource:$lib\$dll,$dll"
 }
-& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" @flags Station.cs
+& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" @flags Station.cs Updater.cs
 if($LASTEXITCODE -ne 0){throw 'Compilation failed'}
 if($StageOnly){return}
 if($Release){

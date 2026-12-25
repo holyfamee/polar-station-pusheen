@@ -260,7 +260,22 @@ $('reset').onclick=()=>{
  state=fresh();tick();mark();save();$('settings').close();panel(false)
 }
 $('sound').onclick=()=>{state.muted=!state.muted;wind();save()}
-$('updateButton').onclick=()=>post('open-update')
+$('updateButton').onclick=()=>{
+ if(saving||ack)return
+ tick()
+ $('updateButton').disabled=true
+ save(()=>{
+  $('updateButton').disabled=false
+  $('updateDownloadStatus').textContent='Загружаем обновление…'
+  $('updateProgress').value=0
+  $('updateActions').hidden=true
+  $('updateDialog').showModal()
+  post('open-update')
+ })
+}
+$('updateDialog').oncancel=e=>{if($('updateActions').hidden)e.preventDefault()}
+$('updateClose').onclick=()=>$('updateDialog').close()
+$('updateManual').onclick=()=>post('update-download-page')
 for(const key of ['volume','music','catVolume']){
  $(key).oninput=()=>{state[key]=+$(key).value;state.muted=false;wind()}
  $(key).onchange=()=>save()
@@ -522,10 +537,23 @@ chrome.webview.addEventListener('message',async e=>{
  }catch{warn('Не удалось открыть прогресс.')}
  }
  if(m==='saved'){ack?.();ack=null}
- if(m==='disk'){warn('Не удалось сохранить прогресс. ');button('Повторить',()=>{hideWarning();save()},$('warning'))}
+ if(m==='disk'){$('updateButton').disabled=false;warn('Не удалось сохранить прогресс. ');button('Повторить',()=>{hideWarning();save()},$('warning'))}
  if(m==='link'){warn('Не удалось открыть ссылку.');setTimeout(hideWarning,3000)}
  if(m==='update-available')$('updateButton').hidden=false
  if(m==='update-none')$('updateButton').hidden=true
+ if(m.startsWith('update-progress:')){
+  const percent=Number(m.slice(16))
+  $('updateProgress').value=percent
+  $('updateDownloadStatus').textContent='Загрузка обновления · '+percent+'%'
+ }
+ if(m==='update-installing'){
+  $('updateProgress').value=100
+  $('updateDownloadStatus').textContent='Устанавливаем обновление… Игра перезапустится.'
+ }
+ if(m.startsWith('update-error:')){
+  $('updateDownloadStatus').textContent=m.slice(13)
+  $('updateActions').hidden=false
+ }
  if(m.startsWith('html'))resolvePage(new DOMParser().parseFromString(m.slice(4),'text/html'))
  if(m==='error')rejectPage(Error('network'))
 })
