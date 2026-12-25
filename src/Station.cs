@@ -29,6 +29,7 @@ static class Program {
     }
     [STAThread] static void Main(){
         Application.EnableVisualStyles();
+        ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
         AppDomain.CurrentDomain.AssemblyResolve+=(sender,e)=>{
             var name=new System.Reflection.AssemblyName(e.Name).Name;
             if(name!="Microsoft.Web.WebView2.Core" && name!="Microsoft.Web.WebView2.WinForms")return null;
