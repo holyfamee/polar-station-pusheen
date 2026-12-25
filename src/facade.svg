@@ -51,6 +51,8 @@ svg:target path[fill="url(#glass)"],svg:target path[fill="#ffce7c"]{filter:brigh
 <path fill="url(#paint)" d="M944 388l183-23 164 16v25l-164-17-183 21zm170 0h32v123h-32zm130 0h25v120h-25z"/>
 <path fill="#152339" d="M1014 315l196-12 84 15v55l-95-8-185 10z"/>
 <path fill="url(#glass)" d="M1033 328l34-3v34l-34 4zm48-4 43-3v35l-43 2zm57-3h67v34h-67zm81 2 30 3v32l-30-2zm41 5 20 3v30l-20-2z"/>
+<path fill="#fff5c3" opacity=".51" d="M1035 330l12-1-12 23zm50-3l20-1-20 24zm56-3h22l-22 26zm80 2 12 1-12 20zm41 5 8 1-8 17z"/>
+<path fill="none" stroke="#cf9160" stroke-width="4" d="M1016 375l183-10 95 8"/>
 <path fill="url(#alloy)" d="M891 303l85-66 89-19 87 7 28 25 139 14 46 36-8 29-154-28-157 8-156 30z"/>
 <!-- Tower roof: the crest and the blue snow lip meet along the same edge. -->
 <path fill="url(#iceEdge)" d="M891 295L972 253 1061 236 1148 239 1220 251 1315 261 1361 296 1364 311 1291 297 1201 286 1111 287 1016 302 888 320Z"/>
@@ -95,6 +97,9 @@ svg:target path[fill="url(#glass)"],svg:target path[fill="#ffce7c"]{filter:brigh
 <ellipse cx="939" cy="557" rx="157" ry="97" fill="url(#warm)"/>
 <path fill="#14253c" d="M226 582l30-44h62l-29 44zM850 528l18-25h141l23 24v68H850zm468-6h72v92h-72z"/>
 <path fill="url(#glass)" d="M244 573l18-26h19l-16 26zm29 0 16-26h15l-16 26zm605-52h37v56h-37zm48 0h36v56h-36zm47 0h36v56h-36zm361 16h40v26h-40zm0 36h40v24h-40z"/>
+<path fill="#fff3c1" opacity=".48" d="M880 524h17l-17 26zm48 0h17l-17 26zm47 0h17l-17 26zm361 15h17l-17 18zm0 36h16l-16 16zM263 549h9l-12 17z"/>
+<path stroke="#b37d6e" stroke-width="5" fill="none" d="M850 595h182m286 19h72"/>
+<path stroke="#637d99" stroke-width="4" fill="none" d="M841 523l25-26h144l29 28M1310 522v96"/>
 <path fill="url(#redShade)" d="M1067 649v-109l40-24h76l30 25v108z"/>
 <use href="#vent" x="1084" y="553"/>
 <path fill="url(#snowcap)" d="M1065 545l32-30 61-8 53 35-85-9z"/>
@@ -136,6 +141,10 @@ svg:target path[fill="url(#glass)"],svg:target path[fill="#ffce7c"]{filter:brigh
 <path fill="url(#glass)" d="M449 525l35-9v124l-35-17zm54-14h214v137H503zm230 6 20 8v100l-20 11zM513 483h187l12 16H507z"/>
 <path fill="url(#redShade)" d="M504 627q98-20 212 0v21H504z"/>
 <path fill="#fff5c3" opacity=".28" d="M449 525l35-9v28l-35 42zm284-8 20 8v19l-20 23z"/>
+<path fill="#fff4c4" opacity=".23" d="M503 511h214v8H503zm0 0h16l-16 63zm183 0h11l-39 45h-10zM520 485h180l6 9H515z"/>
+<path fill="none" stroke="#ffc588" stroke-width="4" opacity=".7" d="M448 526l37-12m17-4h216m16 7 19 8"/>
+<path fill="none" stroke="#62778d" stroke-width="5" d="M434 634l56 26h227l47-24"/>
+<path fill="#b4655b" d="M485 664h230l-19 8H505z"/>
 <path fill="url(#foot)" d="M39 756h1501l153 66-1654 4z"/>
 <!-- Ground contact. The opaque crest covers the foot of the wall, then fades into the terrain. -->
 <g mask="url(#driftMask)">

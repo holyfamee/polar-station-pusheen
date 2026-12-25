@@ -3,6 +3,7 @@ using System.IO;
 using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Web.Script.Serialization;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
@@ -68,6 +69,10 @@ static class Program {
     }
 }
 class Station : Form {
+    const string ReleaseRepository="https://github.com/holyfamee/polar-station-pusheen";
+    const string ReleasesApi="https://api.github.com/repos/holyfamee/polar-station-pusheen/releases/latest";
+    string updateUrl;
+    bool checkingUpdate;
     readonly WebView2 view = new WebView2 { Dock=DockStyle.Fill };
 #if SELFTEST
     readonly bool test=Program.Testing;
@@ -92,7 +97,7 @@ class Station : Form {
             core.AddWebResourceRequestedFilter("https://polar.invalid/*",CoreWebView2WebResourceContext.All);
             core.WebResourceRequested+=(s,e)=>{
                 var name=new Uri(e.Request.Uri).AbsolutePath.TrimStart('/');
-                if(name=="space.mp3" || name=="ambient.wav" || name=="meow.wav" || name=="purr.wav" || name=="facade.svg")
+                if(name=="space.mp3" || name=="ambient.wav" || name=="meow.wav" || name=="purr.wav" || name=="snow.wav" || name=="beep.wav" || name=="facade.svg")
                     e.Response=core.Environment.CreateWebResourceResponse(typeof(Station).Assembly.GetManifestResourceStream(name),200,"OK",
                         "Content-Type: "+(name=="facade.svg"?"image/svg+xml":name=="space.mp3"?"audio/mpeg":"audio/wav")+"\r\nAccess-Control-Allow-Origin: *");
             };
@@ -117,10 +122,60 @@ class Station : Form {
         Close();
     }
     void Send(string msg){ if(!IsDisposed) view.CoreWebView2.PostWebMessageAsString(msg); }
+    internal static string AvailableUpdate(string json, Version installed){
+        var release=new JavaScriptSerializer().Deserialize<System.Collections.Generic.Dictionary<string,object>>(json);
+        object rawTag,rawAssets;
+        if(!release.TryGetValue("tag_name",out rawTag)||!release.TryGetValue("assets",out rawAssets))return null;
+        string tag=rawTag as string;
+        if(tag==null||!Regex.IsMatch(tag,@"^v?\d+\.\d+\.\d+(?:\.\d+)?$"))return null;
+        Version published;
+        if(!Version.TryParse(tag.TrimStart('v'),out published))return null;
+        if(published.Revision<0)published=new Version(published.Major,published.Minor,published.Build,0);
+        if(published<=installed)return null;
+        var assets=rawAssets as System.Collections.IEnumerable;
+        if(assets==null)return ReleaseRepository+"/releases/tag/"+tag;
+        var expected=ReleaseRepository+"/releases/download/"+tag+"/PolarStation.exe";
+        foreach(var entry in assets){
+            var asset=entry as System.Collections.Generic.Dictionary<string,object>;
+            object name,url;
+            if(asset!=null&&asset.TryGetValue("name",out name)&&asset.TryGetValue("browser_download_url",out url)
+                && "PolarStation.exe".Equals(name)&&expected.Equals(url))return expected;
+        }
+        return ReleaseRepository+"/releases/tag/"+tag;
+    }
+    async System.Threading.Tasks.Task CheckUpdate(){
+        if(checkingUpdate)return;
+        checkingUpdate=true;
+        try{
+            using(var client=new System.Net.Http.HttpClient()){
+                client.Timeout=TimeSpan.FromSeconds(12);
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("PolarStation/0.1.1");
+                client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
+                var json=await client.GetStringAsync(ReleasesApi);
+                updateUrl=AvailableUpdate(json,typeof(Station).Assembly.GetName().Version);
+            }
+        }catch{updateUrl=null;}
+        finally{checkingUpdate=false;}
+        if(!IsDisposed)Send(updateUrl==null?"update-none":"update-available");
+    }
+#if SELFTEST
+    static void TestUpdate(){
+        var installed=new Version(0,1,1,0);
+        foreach(var tag in new[]{"v0.1.0","v0.1.1","v0.1.2","v0.2.0","v1.0.0-rc1"}){
+            var url=ReleaseRepository+"/releases/download/"+tag+"/PolarStation.exe";
+            var json="{\"tag_name\":\""+tag+"\",\"assets\":[{\"name\":\"PolarStation.exe\",\"browser_download_url\":\""+url+"\"}]}";
+            bool expected=tag=="v0.1.2"||tag=="v0.2.0";
+            if((AvailableUpdate(json,installed)!=null)!=expected)throw new InvalidOperationException("Update comparison: "+tag);
+        }
+    }
+#endif
     async void Receive(object sender, CoreWebView2WebMessageReceivedEventArgs e){
         string m=e.TryGetWebMessageAsString();
         try{
             if(m=="start"){
+#if SELFTEST
+                if(test)TestUpdate();
+#endif
 #if SELFTEST
                 Send(test?(File.Exists(file)?"resume"+File.ReadAllText(file):"test"):("init"+(File.Exists(file)?File.ReadAllText(file):"")));
             } else if(test && Regex.IsMatch(m,@"^shot[1-9]$")){
@@ -130,6 +185,10 @@ class Station : Form {
 #else
                 Send("init"+(File.Exists(file)?File.ReadAllText(file):""));
 #endif
+            } else if(m=="check-update"){
+                if(!Program.Testing)await CheckUpdate();
+            } else if(m=="open-update"){
+                if(updateUrl!=null)System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(updateUrl){UseShellExecute=true});
             } else if(m.StartsWith("save")){
                 File.WriteAllText(file+".new",m.Substring(4));
                 if(File.Exists(file)) File.Replace(file+".new",file,null);
@@ -170,7 +229,9 @@ class Station : Form {
             }
         }catch(Exception ex){
             if(m=="start" || Program.Testing) Fail(ex);
-            else Send(m.StartsWith("save")?"disk":m.StartsWith("https")?"link":"error");
+            else Send(m.StartsWith("save")?"disk":m.StartsWith("https")||m=="open-update"?"link":"error");
         }
     }
 }
+
+

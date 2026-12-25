@@ -9,3 +9,6 @@
 /src/*.old
 /src/test-profile/
 /src/flat-shot*.png
+/src/demo.js
+/src/*.dat
+/src/radio.wav

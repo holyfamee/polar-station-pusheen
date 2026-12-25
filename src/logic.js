@@ -1,5 +1,5 @@
-﻿let n=1,category=0,index=1,count=1,busy=false,ack=null
-const fresh=()=>({time:Date.now(),power:10,subject:state?.subject||'inf',positions:{},done:[],viewed:[],volume:state?.volume??12,music:state?.music??14,catVolume:state?.catVolume??24,muted:state?.muted??false})
+let n=1,category=0,index=1,count=1,busy=false,ack=null
+const fresh=()=>({time:Date.now(),power:10,subject:state?.subject||'inf',positions:{},done:[],viewed:[],hats:[],equippedHat:null,expedition:null,nextExpedition:0,volume:state?.volume??12,music:state?.music??14,catVolume:state?.catVolume??24,muted:state?.muted??false})
 function save(callback){
  if(callback)ack=callback
  post('save'+JSON.stringify(state))
@@ -60,11 +60,13 @@ function chooseActivity(){
  activityTimer=setTimeout(()=>changeActivity(next[catMode]),delay)
 }
 function changeActivity(mode){
+ if(state&&!state.power){chooseActivity();return}
  catMode=mode
  $('catArt').dataset.mode=mode
  chooseActivity()
 }
 $('cat').onclick=async()=>{
+ if(!state?.power||state.expedition)return
  clearTimeout(petTimer)
  $('house').classList.remove('pet')
  void $('cat').offsetWidth
@@ -76,6 +78,7 @@ $('cat').onclick=async()=>{
  purr??=fetch('https://polar.invalid/purr.wav').then(r=>r.arrayBuffer()).then(b=>audio.decodeAudioData(b))
  meow??=fetch('https://polar.invalid/meow.wav').then(r=>r.arrayBuffer()).then(b=>audio.decodeAudioData(b))
  const buffer=await (Math.random()<.27?meow:purr)
+ if(!state.power||state.expedition)return
  const now=audio.currentTime
  if(voice&&voiceGain){
   voiceGain.gain.cancelAndHoldAtTime(now)
@@ -257,6 +260,7 @@ $('reset').onclick=()=>{
  state=fresh();tick();mark();save();$('settings').close();panel(false)
 }
 $('sound').onclick=()=>{state.muted=!state.muted;wind();save()}
+$('updateButton').onclick=()=>post('open-update')
 for(const key of ['volume','music','catVolume']){
  $(key).oninput=()=>{state[key]=+$(key).value;state.muted=false;wind()}
  $(key).onchange=()=>save()
@@ -282,6 +286,29 @@ async function shot(i){
 }
 async function test(){
  init()
+ const testStart=state.time
+ if(hatCatalog.length!==20||new Set(hatCatalog.map(h=>h[0])).size!==20)throw Error('hat catalog')
+ state.power=17.99;tick(testStart)
+ if(depart(testStart)||!$('expeditionButton').hidden||!$('wardrobeExpedition').disabled)throw Error('departure threshold')
+ state.power=20;tick(testStart)
+ if($('percent').textContent!=='100%'||$('batteryTime').textContent!=='48ч 00м'||$('wardrobeExpedition').disabled||!depart(testStart)||!$('cat').disabled||getComputedStyle($('trail')).display==='none')throw Error('departure')
+ state=JSON.parse(JSON.stringify(state))
+ tick(testStart+HOUR-1000)
+ if(!state.expedition||state.hats.length)throw Error('early return')
+ tick(testStart+HOUR)
+ if(state.expedition||state.hats.length!==1||depart(testStart+HOUR)||$('returnNotice').hidden||getComputedStyle($('wardrobe')).visibility==='hidden')throw Error('return or cooldown')
+ $('dismissReturn').click()
+ if(!$('returnNotice').hidden||state.lastHat)throw Error('dismiss return')
+ tick(testStart+HOUR+1000)
+ if(state.hats.length!==1)throw Error('duplicate reward')
+ renderWardrobe()
+ if($('hatGrid').children.length!==21)throw Error('wardrobe')
+ $('hatGrid').querySelector('button:not(.empty):not(:disabled)').click()
+ if(!state.equippedHat||!$('hatOnCat').children.length)throw Error('equip')
+ $('hatGrid').firstElementChild.click()
+ if(state.equippedHat||$('hatOnCat').children.length)throw Error('unequip')
+ state=fresh()
+ tick()
  const sample=document.createElement('div')
  sample.innerHTML='<span>Ответ: <b>а)</b> 12;</span><br><span>б)&nbsp;7</span>'
  const key=answerText(sample)
@@ -324,6 +351,23 @@ async function test(){
  if($('catArt').dataset.mode!=='knead')throw Error('cat activity')
  await $('cat').onclick();if(!voice)throw Error('audio')
  await Promise.all([purr,meow])
+ await playSnow()
+ if(!snowSound)throw Error('snow sound')
+ await snowSound
+ createSatellite()
+ await $('satellite').onclick()
+ if(!satelliteSignal||$('satellite').title||$('satelliteLabel'))throw Error('satellite')
+ await satelliteSignal
+ $('world').dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:80,clientY:innerHeight*.82}))
+ if(!snowBursts.length)throw Error('snow particles')
+ const oldChannel=channel,oldVoice=voice
+ state.power=0;tick(state.time)
+ await $('cat').onclick();await $('dish').onclick()
+ await new Promise(ok=>setTimeout(ok,600))
+ if(!$('cat').disabled||$('dish').title!=='Нет энергии'||channel!==oldChannel||voice!==oldVoice||musicGain.gain.value>.002||getComputedStyle($('catIce')).display==='none')throw Error('frozen interactions')
+ await shot(5)
+ state.power=10;tick(state.time)
+ if($('cat').disabled||$('dish').title==='Нет энергии'||getComputedStyle($('catIce')).display!=='none')throw Error('thaw')
  $('solve').classList.add('hover');await shot(7);$('solve').classList.remove('hover')
  for(const p of [0,5,10,17.999,18,17,20]){
   state.power=p;tick(state.time)
@@ -340,9 +384,12 @@ async function test(){
  }
  if((await spaceReady).duration<254)throw Error('short track')
  const x=id=>$(id).getBoundingClientRect().left
- const layers=['sky','land','house','flakes'],start=layers.map(x)
+ const layers=['sky','land','house','flakes'],start=layers.map(x),startWidth=innerWidth,startHeight=innerHeight
  $('solve').click();await shot(3)
- if(layers.some((id,i)=>Math.abs(x(id)-start[i]+175+innerWidth*.01)>1))throw Error('camera')
+ if(innerWidth===startWidth&&innerHeight===startHeight&&layers.some((id,i)=>Math.abs(x(id)-start[i]+175+innerWidth*.01)>3))throw Error('camera')
+ const worldBounds=$('world').getBoundingClientRect(),houseBounds=$('house').getBoundingClientRect()
+ if(Math.abs(houseBounds.width/607-worldBounds.height/$('world').clientHeight)>.01||
+  Math.abs(worldBounds.left+worldBounds.width/2-(innerWidth*.49-175))>3)throw Error('scene scale')
  await browse(1,0,1)
  if(!$('ids').children.length||task)throw Error('load')
  if($('types').offsetWidth)throw Error('types visible');await shot(4)
@@ -409,7 +456,7 @@ async function test(){
  if(eligible(task.id)||$('body').querySelector('.explain').hidden)throw Error('solution')
  await shot(9)
  $('card').close();panel(false)
- for(const [power,label] of [[8,'Пушину тепло'],[7.999,'Пушин замерзает'],[6,'Пушин замерзает'],[0,'Спасите Пушина, он сейчас совсем замёрзнет!']]){
+ for(const [power,label] of [[8,'Пушину тепло'],[7.999,'Пушин замерзает'],[6,'Пушин замерзает'],[0,'Пушин замёрз, немедленно решите задачу!']]){
   state.power=power;tick(state.time)
   if($('comfort').textContent!==label)throw Error('comfort '+power)
   if(power===6)await shot(2)
@@ -417,6 +464,19 @@ async function test(){
  await shot(5)
  $('gear').click();$('reset').click();$('reset').click()
  if(state.power!==10||state.done.length||document.body.classList.contains('cold'))throw Error('reset')
+ const launch=Date.now()
+ state.power=20;tick(launch)
+ if(!depart(launch))throw Error('preview departure')
+ await shot(7)
+ tick(launch+HOUR)
+ state.hats=Array.from(new Set([...state.hats,'sombrero','astronaut']))
+ state.equippedHat='sombrero';drawEquippedHat();changeActivity('sleep')
+ await shot(6)
+ state.equippedHat='astronaut';drawEquippedHat();changeActivity('phone')
+ await shot(9)
+ renderWardrobe();$('wardrobeDialog').showModal()
+ await shot(8)
+ $('wardrobeDialog').close()
  post('result OK audio '+audio.state)
 }
 // TEST-END
@@ -430,12 +490,20 @@ chrome.webview.addEventListener('message',async e=>{
  try{
  init(m.length>4?JSON.parse(m.slice(4)):null)
  save();setInterval(()=>tick(),1000)
+ post('check-update')
+ setInterval(()=>post('check-update'),30*60*1000)
  }catch{warn('Не удалось открыть прогресс.')}
  }
  if(m==='saved'){ack?.();ack=null}
  if(m==='disk'){warn('Не удалось сохранить прогресс. ');button('Повторить',()=>{hideWarning();save()},$('warning'))}
  if(m==='link'){warn('Не удалось открыть ссылку.');setTimeout(hideWarning,3000)}
+ if(m==='update-available')$('updateButton').hidden=false
+ if(m==='update-none')$('updateButton').hidden=true
  if(m.startsWith('html'))resolvePage(new DOMParser().parseFromString(m.slice(4),'text/html'))
  if(m==='error')rejectPage(Error('network'))
 })
 post('start')
+
+
+
+

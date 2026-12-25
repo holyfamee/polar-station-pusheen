@@ -8,13 +8,13 @@ $lib=Join-Path $PSScriptRoot 'lib'
 $logic=Get-Content logic.js -Raw -Encoding UTF8
 if(!$StageOnly){$logic=$logic -replace '(?s)// TEST-BEGIN.*?// TEST-END',''}
 $license=[System.Net.WebUtility]::HtmlEncode((Get-Content 'lib/LICENSE.txt' -Raw -Encoding UTF8))
-$html=(Get-Content ui.html -Raw -Encoding UTF8).Replace('<!--scene-->',(Get-Content scene.html -Raw -Encoding UTF8)).Replace('<!--house-->',(Get-Content outpost.html -Raw -Encoding UTF8)).Replace('<!--license-->',$license).Replace('/*weather*/',((Get-Content ions.js -Raw -Encoding UTF8)+(Get-Content weather.js -Raw -Encoding UTF8))).Replace('/*logic*/',((Get-Content zorich.js -Raw -Encoding UTF8)+(Get-Content calculus.js -Raw -Encoding UTF8)+$logic))
+$html=(Get-Content ui.html -Raw -Encoding UTF8).Replace('<!--scene-->',(Get-Content scene.html -Raw -Encoding UTF8)).Replace('<!--house-->',(Get-Content outpost.html -Raw -Encoding UTF8)).Replace('<!--license-->',$license).Replace('/*weather*/',((Get-Content ions.js -Raw -Encoding UTF8)+(Get-Content weather.js -Raw -Encoding UTF8))).Replace('/*logic*/',((Get-Content zorich.js -Raw -Encoding UTF8)+(Get-Content calculus.js -Raw -Encoding UTF8)+(Get-Content expedition.js -Raw -Encoding UTF8)+$logic))
 if(!$StageOnly -and $html.Contains('async function test()')){throw 'Test code in release'}
 $html | Set-Content combined.html -Encoding UTF8
 $next=Join-Path $folder 'PolarStation.next.exe'
-$flags=@('/nologo','/target:winexe','/win32icon:Pusheen.ico','/platform:x64','/codepage:65001','/optimize+',"/out:$next",'/reference:System.Net.Http.dll','/resource:combined.html,ui')
+$flags=@('/nologo','/target:winexe','/win32icon:Pusheen.ico','/platform:x64','/codepage:65001','/optimize+',"/out:$next",'/reference:System.Net.Http.dll','/reference:System.Web.Extensions.dll','/resource:combined.html,ui')
 if($StageOnly){$flags+='/define:SELFTEST'}
-foreach($asset in 'facade.svg','space.mp3','ambient.wav','meow.wav','purr.wav'){$flags+="/resource:$asset,$asset"}
+foreach($asset in 'facade.svg','space.mp3','ambient.wav','meow.wav','purr.wav','snow.wav','beep.wav'){$flags+="/resource:$asset,$asset"}
 foreach($dll in 'Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll','WebView2Loader.dll'){
  if($dll -ne 'WebView2Loader.dll'){$flags+="/reference:$lib\$dll"}
  $flags+="/resource:$lib\$dll,$dll"
@@ -35,3 +35,6 @@ if(!$Release){
  try{[void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,$target,'Полярная станция Пушина.exe')}finally{$zip.Dispose()}
  Move-Item -LiteralPath $archive -Destination "$folder.zip" -Force
 }
+
+
+

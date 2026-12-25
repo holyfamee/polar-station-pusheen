@@ -11,6 +11,17 @@ body:has(#panel:not([hidden])) #energy{translate:min(0px,calc(48vw - 565px)) 0}
 
 body{display:block;overflow:hidden;background:#050d1c;color:#ecf6ff;font:15px "Segoe UI"}
 canvas,#land{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#skyEvents{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#satellite{position:absolute;left:0;top:0;pointer-events:auto;background:none;border:0;box-shadow:none;padding:5px;width:42px;height:27px;will-change:transform;transition:none}
+#satellite svg{width:32px;height:17px;filter:drop-shadow(0 0 6px #bde8ff55)}
+#satellite:hover{background:#b3dfff18}
+.skyVisitor{position:absolute;left:0;top:0;width:1px;height:1px;pointer-events:none;will-change:transform,opacity}
+.skyVisitor:not(.glint):before{content:'';position:absolute;right:0;top:-1px;width:62px;height:2px;background:linear-gradient(90deg,transparent,#a4d6ff80 75%,#f1f8ff);border-radius:100%;filter:drop-shadow(0 0 3px #8acbff)}
+.skyVisitor:not(.glint):after{content:'';position:absolute;left:-2px;top:-2px;width:4px;height:4px;border-radius:50%;background:#fbfdff;box-shadow:0 0 10px 3px #bde8ff88}
+.skyVisitor.comet:before{width:118px;height:3px;top:-1.5px}
+.skyVisitor.glint:after{content:'✦';position:absolute;left:-7px;top:-8px;color:#e3faff;font-size:15px;text-shadow:0 0 9px #8ae5ff}
+#satelliteLabel{position:absolute;top:100%;left:50%;translate:-50% 0;font-size:12px;white-space:nowrap;color:#cdeeff;background:#0a1a30dd;padding:4px 8px;border-radius:6px}
+
 #base{color:#ffd58b;position:absolute;left:50%;top:61%;width:min(65vw,100vh);height:auto;transform:translate(-50%,-71%)}
 .lit{fill:#ffd68b;filter:drop-shadow(0 0 6px #ffb13e)}
 .cold .lit{fill:#112237;filter:none}.cold #base{color:#132032}.cold #base .live{display:none}
@@ -36,11 +47,16 @@ body{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:trans
 #subjects button{font-size:13px;text-align:left;background:none;border:0;border-radius:9px;height:36px;padding:0 12px}
 #subjects button[aria-pressed=true]{color:#8ce5ff}
 #subjects button:hover,#subjects button:focus-visible{background:#23435f}
+#updateButton{height:36px;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;flex-shrink:0;color:#d4fff0;border-color:#76d8bb66;background:#16443fdf;padding:0 12px;font-size:12px}
+#updateButton svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#updateButton:hover{background:#276658;border-color:#abf0d7}
+@media(max-width:900px){#hud{gap:8px}#hud h1{font-size:18px}#total{font-size:13px}#updateButton{padding:0 9px;font-size:11px}}
 #hud small{font-size:10px;letter-spacing:3px;color:#a6c4df}#total{margin-left:auto;color:#c1d6e8}
 button{color:#f3faff;background:#13243bd9;border:1px solid #b5dfff42;border-radius:20px;transition:.2s}
 button:hover{background:#315571;border-color:#a9ecff;box-shadow:0 0 20px #82ceff30}
 button:active{transform:scale(.94)}
-.round{width:44px;height:44px;border-radius:50%;padding:0;font-size:21px}
+.round{width:44px;height:44px;min-width:44px;flex-shrink:0;display:grid;place-items:center;border-radius:50%;padding:0;font-size:21px;line-height:1;text-align:center}
+.round .closeIcon{width:14px;height:14px;display:block;stroke:currentColor;stroke-width:2;stroke-linecap:round;fill:none}
 #solve{position:absolute;right:3vw;top:48%;padding:0 19px;height:54px;border-radius:28px;background:#a5f2e0;color:#0c2434;box-shadow:0 0 32px #4fc4bc44}
 #solve:hover{background:#dcfff8;transform:translateY(-2px)}
 #energy{position:absolute;left:50%;transform:translateX(-50%);bottom:8%;width:min(380px,40vw);text-shadow:0 2px 6px #061121}
@@ -56,10 +72,26 @@ h2{font-size:20px;margin:0}#panel p,#settings p{color:#b4cede;line-height:1.55}
 .grid{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:15px auto}
 .grid button{border-radius:50%;width:51px;height:51px;padding:0;background:radial-gradient(circle at 30% 16%,#c9ffff40,transparent 40%),linear-gradient(145deg,#2c516899,#16365333);border-color:#a8eaff55;box-shadow:inset 0 -3px 8px #90dfff21;animation:pop .28s backwards}
 @keyframes pop{from{opacity:0;transform:translateY(12px) scale(.8)}}
-.grid button:hover,.grid .active{border-color:#92ffe6;background-color:#377576}
+.grid:not(.themes) button{display:grid;place-items:center;line-height:1;text-align:center}.grid button:hover,.grid .active{border-color:#92ffe6;background-color:#377576}
 #ids button{font-size:13px;position:relative}
 #ids .done{border-color:#71efb1;color:#92ffd6}#ids .done:after{content:'✓';position:absolute;bottom:2px;left:43%}
 #cats button{font-size:13px;padding:7px 12px;height:auto;margin:2px}
+#returnNotice{position:fixed;right:24px;top:88px;z-index:8;width:min(380px,90vw);display:grid;grid-template-columns:74px 1fr 30px;gap:12px;align-items:center;padding:12px;background:#102840ed;border:1px solid #b1dbf075;border-radius:16px;box-shadow:0 12px 30px #020b1a66;font-size:13px;color:#e3f2ff}
+#returnHat{width:74px;height:53px;filter:drop-shadow(0 3px 4px #020b1a88)}
+#returnName{color:#ffdc91;margin-top:5px;font-weight:600}
+body:has(dialog[open]) #returnNotice{visibility:hidden}
+#returnNotice button{width:30px;height:30px;min-width:30px;padding:0;font-size:20px}
+#wardrobeDialog{width:min(650px,92vw);max-height:88vh;overflow:auto}
+#wardrobeExpeditionRow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px;padding:11px 12px;border:1px solid #8fc4df33;border-radius:12px;background:#18334b80}
+#wardrobeExpeditionRow p{margin:0;color:#bdd2e5;font-size:13px;line-height:1.45}
+#wardrobeExpedition{height:40px;padding:0 12px;white-space:nowrap;border-radius:10px;font-size:13px}
+#wardrobeExpedition:enabled{color:#10283b;background:#a5f2e0}
+#wardrobeDialog .row{align-items:center}
+#hatGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin:12px 0}
+.hatChoice{height:100px;border-radius:12px;padding:6px;display:grid;grid-template-rows:51px 28px;justify-items:center;align-items:center;align-content:center;gap:4px;font-size:12px;line-height:1.15;text-align:center}
+.hatChoice svg{width:84px;height:51px;filter:drop-shadow(0 4px 3px #020a16aa)}.hatChoice.empty svg{opacity:.7}.hatChoice:not(:disabled):hover{background:#26435b}
+.hatChoice.active{border-color:#ffe19a;background:#3d4a4b}
+.hatChoice:disabled{opacity:.42}
 dialog{width:390px}dialog::backdrop{background:#03091688}
 #card{width:min(760px,88vw);height:89vh;padding:0}
 #card article{height:100%;background:transparent;border:0}
@@ -75,7 +107,7 @@ dialog{width:390px}dialog::backdrop{background:#03091688}
 #reset{color:#ffb4a8}#back{margin-top:12px}#cats{max-height:17vh;overflow:auto}#ids{gap:7px}
 @media(max-height:650px){.grid{gap:6px}.grid button{width:43px;height:43px}#energy{bottom:4%}#panel{padding:15px}}
 </style>
-<div id="world"><canvas id="sky"></canvas>
+<div id="world"><canvas id="sky"></canvas><div id="skyEvents"></div>
 <svg id="land" viewBox="0 0 1440 900" preserveAspectRatio="none">
 <defs>
 <linearGradient id="snow" x2="0" y2="1"><stop stop-color="#647b99"/><stop offset=".23" stop-color="#354a69"/><stop offset="1" stop-color="#071121"/></linearGradient>
@@ -92,12 +124,44 @@ dialog{width:390px}dialog::backdrop{background:#03091688}
 <g opacity=".2" fill="#6882a5"><path d="M0 590L158 552 271 569 190 579zM1040 548l162-28 238 20-124 22zM128 670l110-38 112 22-98 5zM1110 655l132-28 154 44-131-14z"/></g>
 <path fill="url(#bank)" d="M0 587Q212 542 494 684Q259 623 0 731M1440 540Q1194 552 935 688Q1229 590 1440 675"/>
 <path fill="#0b162a" d="M0 707Q197 603 413 711L164 671 0 773M1440 686Q1222 610 1033 737Q1264 672 1440 795"/>
-<rect width="1440" height="900" filter="url(#grain)" opacity=".055"/>
+<g id="trail" aria-hidden="true">
+<defs><g id="snowImprint"><path d="M-5 5Q-10-1-5-7Q-2-9 5-6Q11-2 6 5Q1 8-5 5Z" fill="#263b58" opacity=".62"/><path d="M-5 5Q0 9 6 5" fill="none" stroke="#839ab4" stroke-width="1.35" opacity=".48"/><path d="M-5-6L-2-8M2-8L5-6" fill="none" stroke="#354c69" stroke-width="1.7"/></g></defs>
+<use href="#snowImprint" transform="translate(990 608) scale(1 .46) rotate(60) scale(.93)"/>
+<use href="#snowImprint" transform="translate(1004 614) scale(1 .46) rotate(68) scale(.93)"/>
+<use href="#snowImprint" transform="translate(1020 610) scale(1 .46) rotate(81) scale(.88)"/>
+<use href="#snowImprint" transform="translate(1035 613) scale(1 .46) rotate(62) scale(.84)"/>
+<use href="#snowImprint" transform="translate(1048 602) scale(1 .46) rotate(46) scale(.80)"/>
+<use href="#snowImprint" transform="translate(1062 601) scale(1 .46) rotate(31) scale(.73)"/>
+<use href="#snowImprint" transform="translate(1068 589) scale(1 .46) rotate(25) scale(.67)"/>
+<use href="#snowImprint" transform="translate(1080 584) scale(1 .46) rotate(20) scale(.61)"/>
+<use href="#snowImprint" transform="translate(1083 573) scale(1 .46) rotate(12) scale(.55)"/>
+<use href="#snowImprint" transform="translate(1093 567) scale(1 .46) rotate(10) scale(.49)"/>
+<use href="#snowImprint" transform="translate(1093 557) scale(1 .46) rotate(5) scale(.44)"/>
+<use href="#snowImprint" transform="translate(1101 551) scale(1 .46) rotate(-5) scale(.39)"/>
+<use href="#snowImprint" transform="translate(1097 543) scale(1 .46) rotate(-9) scale(.34)"/>
+<use href="#snowImprint" transform="translate(1103 536) scale(1 .46) rotate(-15) scale(.29)"/>
+<use href="#snowImprint" transform="translate(1100 529) scale(1 .46) rotate(-20) scale(.24)"/>
+<use href="#snowImprint" transform="translate(1104 524) scale(1 .46) rotate(-20) scale(.20)"/>
+<use href="#snowImprint" transform="translate(1102 519) scale(1 .46) rotate(-20) scale(.15)"/>
+</g><rect width="1440" height="900" filter="url(#grain)" opacity=".055"/>
 </svg>
 <canvas id="farSnow"></canvas><!--house--><canvas id="flakes"></canvas></div>
-<div id="hud"><div><div id="subjectPicker"><button id="subject" aria-expanded="false" aria-controls="subjects">ЕГЭ · ИНФОРМАТИКА</button><div id="subjects" hidden><button data-subject="inf">Информатика</button><button data-subject="math">Математика (профиль)</button><button data-subject="calc">Матан · Демидович</button><button data-subject="zor">Матан · Зорич</button></div></div><h1>Полярная станция Пушина</h1></div><div id="total">Решено · <b id="score">0</b></div><button class="round" id="sound" title="Включить или выключить звук">♫</button><button class="round" id="gear" title="Настройки">⚙</button></div>
-<div id="panel" hidden><div class="row"><h2 id="heading">Задания ЕГЭ</h2><button class="round" id="close">×</button></div><div id="types" class="grid"></div><div id="list" hidden><p id="topic"></p><div id="cats"></div><div class="grid" id="ids"></div><div class="row"><button id="prev">←</button><span id="pages"></span><button id="next">→</button></div><button id="back">‹ Все типы</button></div></div>
-<dialog id="settings"><div class="row"><h2>Настройки</h2><button class="round" onclick="this.closest('dialog').close()">×</button></div><p>Шум</p><input id="volume" type="range" min="0" max="100" style="width:100%"><p>Музыка</p><input id="music" type="range" min="0" max="100" style="width:100%"><p>Прочее</p><input id="catVolume" type="range" min="0" max="100" style="width:100%"><p>Сброс удалит список решённых задач и установит заряд на 50 %.</p><button id="reset">Сбросить прогресс</button><button id="cancel" hidden>Отмена</button><details><summary>О программе · 0.1.1</summary><p>Полярная станция Пушина</p><p>Прогресс и настройки сохраняются в текущей учётной записи Windows на этом компьютере.</p><details><summary>Лицензия Microsoft WebView2</summary><div id="license"><!--license--></div></details></details></dialog>
+<div id="hud"><div><div id="subjectPicker"><button id="subject" aria-expanded="false" aria-controls="subjects">ЕГЭ · ИНФОРМАТИКА</button><div id="subjects" hidden><button data-subject="inf">Информатика</button><button data-subject="math">Математика (профиль)</button><button data-subject="calc">Матан · Демидович</button><button data-subject="zor">Матан · Зорич</button></div></div><h1>Полярная станция Пушина</h1></div><div id="total">Решено · <b id="score">0</b></div><button id="updateButton" hidden title="Скачать новую версию с GitHub" aria-label="Доступно обновление"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 11v3h10v-3"/></svg><span>Доступно обновление</span></button><button class="round" id="sound" title="Включить или выключить звук">♫</button><button class="round" id="gear" title="Настройки">⚙</button></div>
+<div id="panel" hidden><div class="row"><h2 id="heading">Задания ЕГЭ</h2><button class="round" id="close"><svg class="closeIcon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8m0-8-8 8"/></svg></button></div><div id="types" class="grid"></div><div id="list" hidden><p id="topic"></p><div id="cats"></div><div class="grid" id="ids"></div><div class="row"><button id="prev">←</button><span id="pages"></span><button id="next">→</button></div><button id="back">‹ Все типы</button></div></div>
+<dialog id="settings"><div class="row"><h2>Настройки</h2><button class="round" onclick="this.closest('dialog').close()"><svg class="closeIcon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8m0-8-8 8"/></svg></button></div><p>Шум</p><input id="volume" type="range" min="0" max="100" style="width:100%"><p>Музыка</p><input id="music" type="range" min="0" max="100" style="width:100%"><p>Прочее</p><input id="catVolume" type="range" min="0" max="100" style="width:100%"><p>Сброс удалит список решённых задач и установит заряд на 50 %.</p><button id="reset">Сбросить прогресс</button><button id="cancel" hidden>Отмена</button><details><summary>О программе · 0.1.1</summary><p>Полярная станция Пушина</p><p>Прогресс и настройки сохраняются в текущей учётной записи Windows на этом компьютере.</p><details><summary>Лицензия Microsoft WebView2</summary><div id="license"><!--license--></div></details></details></dialog>
 <div id="warning" popover="manual" hidden></div>
-<dialog id="card"><article><div class="row top"><span id="title"></span><div id="zoomTools"><button id="minus" title="Уменьшить условие">−</button><button id="normal" title="Сбросить масштаб">100%</button><button id="plus" title="Увеличить условие">+</button></div><a id="source" title="Открыть на Решу ЕГЭ. За нерешённую задачу после просмотра заряд не начисляется">Решение ↗</a><button class="round" onclick="$('card').close()">×</button></div>
+<div id="returnNotice" hidden role="status"><svg id="returnHat" viewBox="-5 -8 130 58" aria-hidden="true"></svg><div><b>Пушин вернулся из экспедиции с новой шапкой!</b><div id="returnName"></div></div><button id="dismissReturn" class="round" aria-label="Закрыть уведомление"><svg class="closeIcon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8m0-8-8 8"/></svg></button></div>
+<dialog id="wardrobeDialog"><div class="row"><h2>Походная коллекция Пушина</h2><button class="round" onclick="this.closest('dialog').close()"><svg class="closeIcon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8m0-8-8 8"/></svg></button></div><p id="hatCount"></p><div id="wardrobeExpeditionRow"><p id="wardrobeExpeditionHint"></p><button id="wardrobeExpedition">В экспедицию</button></div><div id="hatGrid"></div></dialog><dialog id="card"><article><div class="row top"><span id="title"></span><div id="zoomTools"><button id="minus" title="Уменьшить условие">−</button><button id="normal" title="Сбросить масштаб">100%</button><button id="plus" title="Увеличить условие">+</button></div><a id="source" title="Открыть на Решу ЕГЭ. За нерешённую задачу после просмотра заряд не начисляется">Решение ↗</a><button class="round" onclick="$('card').close()"><svg class="closeIcon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8m0-8-8 8"/></svg></button></div>
 <div id="body"></div><footer><label for="input">Ваш ответ</label><span id="answerHint" hidden>Введите ответы по порядку через пробел, без букв и номеров пунктов.</span><div class="row"><textarea id="input" aria-describedby="answerHint note" placeholder="Введите ответ"></textarea><button id="check">Проверить</button></div><div id="note"></div></footer></article></dialog>
+
+
+
+
+
+
+
+
+
+
+
+

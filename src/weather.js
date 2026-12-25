@@ -1,11 +1,104 @@
-﻿const sky=$('sky').getContext('2d'),snow=$('flakes').getContext('2d'),r=Math.random
+const sky=$('sky').getContext('2d'),snow=$('flakes').getContext('2d'),r=Math.random
 const stars=Array.from({length:1700},()=>[r(),r()*.57,r()**5*1.35+.25,r()*10])
 const farSnow=$('farSnow').getContext('2d')
 const flakes=Array.from({length:430},()=>({x:r(),y:r(),z:r()**3*1.9+.45,p:r()*10}))
 let snowTime=0
 const curtain=document.createElement('canvas'),a=curtain.getContext('2d')
 curtain.width=660;curtain.height=320
-let last=0
+let last=0,lastSky=0
+const snowBursts=[]
+function resizeScene(){
+ const factor=Math.min(innerWidth/1104,innerHeight/756)
+ document.documentElement.style.setProperty('--scene-scale',factor)
+ $('world').style.width=Math.max(1544,(innerWidth+440)/factor)+'px'
+ $('world').style.height=Math.max(756,innerHeight/factor)+'px'
+}
+window.addEventListener('resize',resizeScene)
+resizeScene()
+for(const side of ['left','right']){
+ const extension=$('land').cloneNode(true)
+ extension.removeAttribute('id')
+ extension.querySelector('#trail')?.remove()
+ extension.querySelector('defs')?.remove()
+ extension.classList.add('landExtension',side)
+ extension.setAttribute('aria-hidden','true')
+ $('land').before(extension)
+}
+let snowSound,satelliteSignal
+const skyIntervals={satellite:[75,150],meteor:[43,125],comet:[100,240],glint:[60,180]}
+const skyEventTimes=Object.fromEntries(Object.entries(skyIntervals).map(([kind,[lower,upper]])=>[kind,lower*.35+r()*(upper-lower)*.5]))
+async function playEffect(file){
+ if(!audio||state.muted||!state.catVolume)return
+ try{
+  await audio.resume()
+  const load=()=>fetch('https://polar.invalid/'+file).then(r=>{
+   if(!r.ok)throw Error(file)
+   return r.arrayBuffer()
+  }).then(b=>audio.decodeAudioData(b))
+  const buffer=await (file==='snow.wav'?(snowSound??=load()):(satelliteSignal??=load()))
+  const source=audio.createBufferSource(),volume=audio.createGain()
+  source.buffer=buffer;source.playbackRate.value=file==='snow.wav'?.92+r()*.16:1
+  volume.gain.value=state.catVolume*.012
+  source.connect(volume).connect(audio.destination);source.start()
+ }catch{if(file==='snow.wav')snowSound=null;else satelliteSignal=null}
+}
+const playSnow=()=>playEffect('snow.wav')
+const playSatelliteSignal=()=>playEffect('beep.wav')
+$('world').addEventListener('click',e=>{
+ if(e.target.closest('#house,button'))return
+ const bounds=$('world').getBoundingClientRect()
+ const x=(e.clientX-bounds.left)*$('world').clientWidth/bounds.width
+ const y=(e.clientY-bounds.top)*$('world').clientHeight/bounds.height
+ if(y<$('world').clientHeight/2+45)return
+ for(let i=0;i<13;i++)snowBursts.push({x,y,vx:(r()-.5)*95,vy:-15-r()*48,life:.45+r()*.55,age:0,size:.8+r()*1.7})
+ if(snowBursts.length>130)snowBursts.splice(0,snowBursts.length-130)
+ playSnow()
+})
+function createSatellite(){
+ if($('satellite'))return
+ const satellite=document.createElement('button')
+ satellite.id='satellite';satellite.setAttribute('aria-label','Спутник')
+ satellite.innerHTML='<svg viewBox="0 0 90 45"><g transform="rotate(-15 45 22)"><path fill="#385a79" stroke="#92bbd7" d="M2 12h26v21H2zm60 0h26v21H62z"/><path stroke="#8ab6db" d="M10 12v21m9-21v21m51-21v21m9-21v21M2 22h26m34 0h26"/><path stroke="#c5d6e5" stroke-width="2" d="M28 22h34"/><rect x="34" y="12" width="22" height="22" rx="3" fill="#c6d6e3"/><path fill="#6c8aa4" d="M34 12h22l-5 7H39z"/><path stroke="#dcecff" d="M45 12V3"/><circle cx="45" cy="3" r="2" fill="#fff5a9"/></g></svg>'
+ satellite.onclick=playSatelliteSignal
+ $('skyEvents').append(satellite)
+ const distance=$('world').clientWidth+160
+ const trajectory=Array.from({length:121},(_,i)=>{
+  const u=i/120,x=-80+distance*u,y=$('world').clientHeight/2-193-340*u*(1-u)
+  const angle=Math.atan2(340*(2*u-1),distance)*180/Math.PI
+  return {transform:'translate3d('+x+'px,'+y+'px,0) rotate('+angle+'deg)'}
+ })
+ const flight=satellite.animate(trajectory,{duration:distance*22,easing:'linear',fill:'forwards'})
+ flight.onfinish=()=>satellite.remove()
+}
+function createSkyVisitor(kind){
+ if(kind==='satellite'){createSatellite();return}
+ const effect=document.createElement('div')
+ effect.className='skyVisitor '+kind
+ effect.setAttribute('aria-hidden','true')
+ $('skyEvents').append(effect)
+ const w=$('world').clientWidth,h=$('world').clientHeight
+ const x=kind==='glint'?w/2-300+r()*600:-150,y=h/2-305+r()*35
+ const endX=kind==='glint'?x:w+150
+ const endY=y+(kind==='glint'?0:kind==='comet'?65:210)
+ const angle=Math.atan2(endY-y,endX-x)*180/Math.PI
+ const transform=(px,py)=>'translate3d('+px+'px,'+py+'px,0) rotate('+angle+'deg)'
+ const start=transform(x,y),end=transform(endX,endY)
+ const flight=effect.animate([
+  {transform:start,opacity:kind==='glint'?0:.95,offset:0},
+  {transform:transform(x+(endX-x)*.12,y+(endY-y)*.12),opacity:.95,offset:.12},
+  {transform:transform(x+(endX-x)*.86,y+(endY-y)*.86),opacity:.95,offset:.86},
+  {transform:end,opacity:kind==='glint'?0:.95,offset:1}
+ ],{duration:kind==='comet'?w*11:kind==='glint'?1600:w*3.1,easing:'linear',fill:'forwards'})
+ flight.onfinish=()=>effect.remove()
+}
+function scheduleSkyEvent(t){
+ for(const [kind,[lower,upper]] of Object.entries(skyIntervals)){
+  if(t>=skyEventTimes[kind]){
+   skyEventTimes[kind]=t+lower+r()*(upper-lower)
+   createSkyVisitor(kind)
+  }
+ }
+}
 function frame(ms){
  requestAnimationFrame(frame)
  if(ms-last<32)return
@@ -13,8 +106,11 @@ function frame(ms){
  snowTime+=dt
  last=ms
  drawIons(ms/1000)
- const t=ms/1000,w=$('world').clientWidth,h=innerHeight,s=Math.sin
- if(sky.canvas.width!==w||sky.canvas.height!==h)for(let ctx of [sky,snow,farSnow]){ctx.canvas.width=w;ctx.canvas.height=h}
+ const t=ms/1000,w=$('world').clientWidth,h=$('world').clientHeight,s=Math.sin
+ const resized=sky.canvas.width!==w||sky.canvas.height!==h
+ if(resized)for(let ctx of [sky,snow,farSnow]){ctx.canvas.width=w;ctx.canvas.height=h}
+ if(resized||ms-lastSky>=80){
+ lastSky=ms
  let g=sky.createLinearGradient(0,0,0,h*.59)
  g.addColorStop(0,'#03081b');g.addColorStop(.52,'#17213e');g.addColorStop(1,'#775572')
  sky.fillStyle=g;sky.fillRect(0,0,w,h)
@@ -37,6 +133,8 @@ function frame(ms){
  if(z>1.5){sky.globalAlpha*=.4;sky.fillRect(x*w-3,y*h,8,1);sky.fillRect(x*w,y*h-3,1,8)}
  }
  sky.globalAlpha=1;sky.globalCompositeOperation='source-over'
+ }
+ scheduleSkyEvent(t)
  for(const ctx of [farSnow,snow]){
   ctx.clearRect(0,0,w,h)
   ctx.fillStyle='#e1eeff'
@@ -52,6 +150,14 @@ function frame(ms){
   ctx.ellipse(flake.x*(w+20)-10,flake.y*(h+20)-10,z*1.45,z*.7,.6,0,Math.PI*2)
   ctx.fill()
  }
+ for(let i=snowBursts.length-1;i>=0;i--){
+  const p=snowBursts[i];p.age+=dt
+  if(p.age>=p.life){snowBursts.splice(i,1);continue}
+  p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=115*dt
+  snow.globalAlpha=.72*(1-p.age/p.life)
+  snow.fillStyle='#dbeaff';snow.beginPath();snow.ellipse(p.x,p.y,p.size,p.size*.65,0,0,Math.PI*2);snow.fill()
+ }
+ snow.globalAlpha=1
 }
 function rNoise(i,t){return Math.sin(i*1.7+Math.sin(i*.22+t))}
 requestAnimationFrame(frame)
@@ -71,7 +177,7 @@ async function loadSpace(){
  return audio.decodeAudioData(await response.arrayBuffer())
 }
 $('dish').onclick=async()=>{
- if(!audio)return
+ if(!audio||!state?.power)return
  const request=++radioRequest
  channel=1-channel
  const label=$('radioLabel')
@@ -131,9 +237,13 @@ function wind(){
  src.start()
  }
  audio.resume()
- for(const [key,node,mult] of [['volume',gain,.0012],['music',musicGain,.006],['catVolume',catGain,.025]]){
-  node.gain.setTargetAtTime(state.muted?0:state[key]*mult,audio.currentTime,.12)
+ for(const [key,node,mult] of [['volume',gain,.0012],['music',musicGain,.006],['catVolume',catGain,.043]]){
+  node.gain.setTargetAtTime(state.muted||(!state.power&&key!=='volume')?0:state[key]*mult,audio.currentTime,.12)
   $(key).value=state[key]
  }
  $('sound').classList.toggle('muted',state.muted)
 }
+
+
+
+

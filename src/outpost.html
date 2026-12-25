@@ -1,9 +1,14 @@
-﻿<style>
+<style>
 #chargeLight{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s}
 #chargeLight path{fill:none;stroke:#fff198;stroke-width:6;stroke-linejoin:round;filter:drop-shadow(0 0 4px #ffbd23) drop-shadow(0 0 11px #ffae00) drop-shadow(0 0 19px #ffad0088)}
-#house{position:absolute;left:50%;top:51%;width:min(55vw,91vh);aspect-ratio:2;container-type:inline-size;transform:translate(-50%,-50%);transition:left .35s,width .35s}
-#world{position:absolute;inset:0 -195px;transition:transform .55s cubic-bezier(.22,.75,.22,1)}
-body:has(#panel:not([hidden])) #world{transform:translateX(calc(-175px - 1vw))}
+#house{position:absolute;left:50%;top:calc(50% - 151px);width:607px;aspect-ratio:2;container-type:inline-size;transform:translateX(-50%)}
+#world{position:absolute;left:50%;top:50%;width:1544px;height:756px;transform:translate(-50%,-50%) scale(var(--scene-scale,1));transform-origin:center;transition:left .55s cubic-bezier(.22,.75,.22,1)}
+#world:before{content:'';position:absolute;inset:50% 0 0;background:#071121}
+#world:after{content:'';position:absolute;inset:calc(50% + 378px) 0 0;background:#071121;pointer-events:none}
+#land,.landExtension{position:absolute;inset:auto;top:50%;left:50%;width:1544px;height:756px;transform:translate(-50%,-50%);pointer-events:none}
+.landExtension.left{transform:translate(-150%,-50%) scaleX(-1)}
+.landExtension.right{transform:translate(50%,-50%) scaleX(-1)}
+body:has(#panel:not([hidden])) #world{left:calc(50% - 175px - 1vw)}
 #settings{max-height:92vh;overflow:auto}#settings p{margin:12px 0 4px}
 #station{position:absolute;inset:0;background:center/100% 100% no-repeat url("https://polar.invalid/facade.svg");pointer-events:none;user-select:none;-webkit-user-drag:none;transition:filter .7s;filter:brightness(.95) saturate(.9)}
 .high #station{background-image:url("https://polar.invalid/facade.svg#charged")}
@@ -20,9 +25,9 @@ body:has(#panel:not([hidden])) #world{transform:translateX(calc(-175px - 1vw))}
 #house #solve:is(:hover,:focus-visible,.hover){box-shadow:0 0 8px #fff3ac,0 0 28px #ffbe24,inset 0 0 12px #ffbe2466}
 #house #track{width:88%;margin:0;height:34%;padding:0;border-radius:3px}
 #track:after{display:none}#house #cells{inset:0}#house #solve:after{content:"";position:absolute;inset:-40% -16%}#house #track{border:none;background:#27364c}#house #percent{font-size:inherit;line-height:1}
-#info{position:absolute;top:110%;width:100%;text-align:center;line-height:1.55;color:#bed3e9;font-size:clamp(11px,1.8vh,16px)}
+#info{position:absolute;top:110%;width:100%;text-align:center;line-height:1.55;color:#bed3e9;font-size:14px}
 #info b{font-size:1.16em;color:white}
-#comfort{margin:1.8vh auto 0;color:#ffdf91;font-size:1.13em;font-weight:600;text-shadow:0 2px 6px #071326}
+#comfort{margin:14px auto 0;color:#ffdf91;font-size:1.13em;font-weight:600;text-shadow:0 2px 6px #071326}
 #comfort.chilly{color:#a7e4ff}
 .cold #comfort{color:#ffb5a3}
 #panel,#hud{z-index:3}
@@ -53,9 +58,38 @@ body:has(#panel:not([hidden])) #world{transform:translateX(calc(-175px - 1vw))}
 #catArt:not([data-mode=sleep]) .sleep{visibility:hidden}
 #catArt .phone{transform-origin:122px 239px;transition:transform .48s ease-in-out}
 #catArt:not([data-mode=phone]) .phone{transform:translateY(12px) rotate(25deg) scale(.001)}
+#catArt[data-mode=phone] #fur{display:none}
+#phoneFur{display:none}
+#catArt[data-mode=phone] #phoneFur{display:block}
+#catArt[data-mode=phone] #torso .torsoShade{visibility:hidden}
+#catArt[data-hat]:not([data-hat=none]) #catSpin{transform:translate(160px,235px) scale(.86) translate(-160px,-235px)}
+#catArt:is([data-hat=sombrero],[data-hat=pirate],[data-hat=wizard],[data-hat=cowboy]) #catSpin{transform:translate(160px,235px) scale(.78) translate(-160px,-235px)}
 #catArt .scrollPaw{animation:tapScreen 1.45s ease-in-out infinite}
 @keyframes tapScreen{0%,55%,100%{transform:none}17%,39%{transform:translate(-9px,-7px)}28%{transform:translate(-1px,-4px)}}
-.cold #catArt{filter:brightness(.5) saturate(.35)}
+.cold #catArt{filter:brightness(.8) saturate(.55)}
+.cold #catArt *{animation-play-state:paused!important}
+.cold #catArt #catActor{transform:none}
+.cold #catArt .phone{visibility:hidden}
+.cold #cat:after{animation:none;opacity:0}
+.cold #cat:hover{box-shadow:none}.cold #cat{pointer-events:none}
+.cold #dish svg{opacity:0!important}
+#catIce{position:absolute;left:28%;top:57%;width:13%;height:16%;pointer-events:none;display:none}
+.cold #catIce{display:block;filter:brightness(.58) saturate(.8);clip-path:inset(5% 3% 6% 3%)}
+#catIce{left:28.36%;top:57.62%;width:12.06%;height:14.88%}
+.away #catArt,.away #catIce,.away #cat,.away #wardrobe{visibility:hidden!important}
+#hatOnCat{pointer-events:none}
+#house #wardrobe{position:absolute;left:96%;top:74%;width:7%;height:20%;border:0;background:transparent;box-shadow:none;padding:0;transform:rotate(12deg);border-radius:8px}
+#wardrobe svg{width:100%;height:100%}
+#house #wardrobe:hover{filter:drop-shadow(0 0 5px #ffe2a777)}
+#expeditionButton{position:absolute;left:50%;bottom:103%;transform:translateX(-50%);white-space:nowrap;font-size:12px;padding:7px 12px;height:auto;background:#143049e8}
+#expeditionButton:active{transform:translateX(-50%)}
+#expeditionDetails{font-size:12px;color:#bed3e9;margin-top:3px}
+#trail{pointer-events:none;display:none}
+.away #trail{display:block}
+#house #batteryMeta{display:flex;align-items:center;justify-content:space-between;width:88%;gap:3px;white-space:nowrap}
+#batteryTime{font-size:.86em;color:#ffe8b7;font-weight:600;line-height:1}
+#dishHint{display:none;position:absolute;bottom:100%;left:70%;translate:-50% 0;padding:5px 12px;border-radius:12px;background:#10263d;color:#c6e7ff;white-space:nowrap;pointer-events:none}
+.cold #dish:is(:hover,:focus-visible)~#dishHint{display:block}
 #house #solve{top:81%;height:7.25%;gap:3%;font-size:clamp(7px,1.58cqw,14px);overflow:visible}
 #house #track{flex:0 0 29%;min-height:0;box-shadow:none;width:88%;overflow:hidden}
 #house #percent{flex:0 0 auto;line-height:1;white-space:nowrap}
@@ -76,14 +110,15 @@ M493 661H713L705 696 698 669H627L619 687 613 669H518L509 716Z"/></svg>
 <g class="sidePose"><g id="tail"><path fill="#b9aba1" d="M252 157h50q26 7 4 16h-52z"/>
 <path stroke="#71645d" stroke-width="9" d="M278 161v8m17-8v8"/></g>
 <g id="torso"><path id="fur" fill="#b9aba1" d="M53 164Q57 131 77 84Q81 76 87 85L97 97L126 96L139 80Q144 74 148 83L158 98Q244 78 268 155Q276 209 235 234Q231 246 223 236H197Q191 246 187 236H136Q130 246 126 236H97Q88 246 85 235Q43 222 53 164Z"/>
-<path fill="#9d908a" stroke="none" d="M59 179Q80 219 153 220L239 215Q224 235 198 233H102Q69 236 59 203Z"/>
+<path id="phoneFur" fill="#b9aba1" d="M53 164Q57 131 77 84Q81 76 87 85L97 97L126 96L139 80Q144 74 148 83L158 98Q244 78 268 155Q276 209 235 234Q231 246 223 236H197Q191 246 187 236H136Q72 243 57 207Q43 190 53 164Z"/>
+<path class="torsoShade" fill="#9d908a" stroke="none" d="M59 179Q80 219 153 220L239 215Q224 235 198 233H102Q69 236 59 203Z"/>
 </g><g id="head"><path fill="#c3b6ad" stroke="none" opacity=".8" d="M68 137l15-45 12 13 32-1 13-16 11 19 -4 6-58 7z"/>
 <path fill="#6d615b" stroke="none" d="M93 99q5 14 9 0zm12 0q5 14 9 0zm12 0q5 14 9 0z"/>
 <g class="awake" fill="#452b22" stroke="none"><circle cx="86" cy="122" r="6"/><circle cx="136" cy="122" r="6"/></g>
 <path class="sleep" fill="none" d="M77 122q9 7 18 0m32 0q9 7 18 0"/>
 <path fill="none" d="M111 121v5q-5 5-6 1m6-1q6 5 6 1M63 117l-17-4m15 13-17-1m115-12 16-5m-13 12 13 2"/>
 </g>
-<g class="phone">
+<g id="hatOnCat" stroke="none" stroke-width="1"></g><g class="phone">
 <g fill="#b9aba1"><ellipse cx="93" cy="199" rx="17" ry="12"/><ellipse class="scrollPaw" cx="148" cy="184" rx="16" ry="12"/></g>
 <rect x="94" y="146" width="50" height="73" rx="9" fill="#39485e"/>
 <path stroke="#8195aa" stroke-width="3" fill="none" d="M99 201v-44q0-6 6-6h27"/>
@@ -99,7 +134,17 @@ M493 661H713L705 696 698 669H627L619 687 613 669H518L509 716Z"/></svg>
 <animateTransform attributeName="gradientTransform" type="translate" dur="1.85s" repeatCount="indefinite" values="266.00 61.00;265.82 64.19;265.27 67.38;264.36 70.54;263.09 73.68;261.47 76.79;259.49 79.85;257.17 82.86;254.50 85.81;251.50 88.69;248.18 91.50;244.54 94.22;240.60 96.85;236.36 99.39;231.84 101.82;227.05 104.13;221.99 106.33;216.70 108.41;211.18 110.35;205.44 112.16;199.50 113.83;193.38 115.35;187.10 116.73;180.66 117.95;174.10 119.01;167.42 119.92;160.65 120.67;153.81 121.25;146.90 121.67;139.96 121.92;133.00 122.00;126.04 121.92;119.10 121.67;112.19 121.25;105.35 120.67;98.58 119.92;91.90 119.01;85.34 117.95;78.90 116.73;72.62 115.35;66.50 113.83;60.56 112.16;54.82 110.35;49.30 108.41;44.01 106.33;38.95 104.13;34.16 101.82;29.64 99.39;25.40 96.85;21.46 94.22;17.82 91.50;14.50 88.69;11.50 85.81;8.83 82.86;6.51 79.85;4.53 76.79;2.91 73.68;1.64 70.54;0.73 67.38;0.18 64.19;0.00 61.00;0.18 57.81;0.73 54.62;1.64 51.46;2.91 48.32;4.53 45.21;6.51 42.15;8.83 39.14;11.50 36.19;14.50 33.31;17.82 30.50;21.46 27.78;25.40 25.15;29.64 22.61;34.16 20.18;38.95 17.87;44.01 15.67;49.30 13.59;54.82 11.65;60.56 9.84;66.50 8.17;72.62 6.65;78.90 5.27;85.34 4.05;91.90 2.99;98.58 2.08;105.35 1.33;112.19 0.75;119.10 0.33;126.04 0.08;133.00 0.00;139.96 0.08;146.90 0.33;153.81 0.75;160.65 1.33;167.42 2.08;174.10 2.99;180.66 4.05;187.10 5.27;193.38 6.65;199.50 8.17;205.44 9.84;211.18 11.65;216.70 13.59;221.99 15.67;227.05 17.87;231.84 20.18;236.36 22.61;240.60 25.15;244.54 27.78;248.18 30.50;251.50 33.31;254.50 36.19;257.17 39.14;259.49 42.15;261.47 45.21;263.09 48.32;264.36 51.46;265.27 54.62;265.82 57.81;266.00 61.00"/>
 </radialGradient></defs>
 <ellipse cx="133" cy="61" rx="133" ry="61"/></svg></button><span id="radioLabel" role="status" hidden></span>
+<span id="dishHint">Нет энергии</span>
+<svg id="catIce" viewBox="0 0 300 180"><path d="M22 138L13 48 53 12 230 8 280 47 288 145 252 174 49 173Z" fill="#70cafa" fill-opacity=".29" stroke="#bceaff" stroke-width="5"/><path d="M13 48L53 12 230 8 280 47 243 37 62 44Z M22 138L49 173 252 174 288 145 245 156 59 155Z" fill="#c6efff" opacity=".55"/><path d="M48 51L71 28 99 28 43 105Z M235 123L263 84 268 122 248 145Z" fill="#e1faff" opacity=".72"/><path d="M235 8L223 38 234 61 218 87M22 138L55 120 62 94" fill="none" stroke="#d4f6ff" stroke-width="3" opacity=".85"/></svg>
 <button id="cat" title="Погладить Пушина" aria-label="Погладить Пушина"></button>
-<button id="solve" disabled title="Решать задачи" aria-label="Батарея — открыть задачи"><b id="percent"></b><div id="track"><div id="bar"></div><div id="cells"></div></div></button>
-<div id="info"><b id="status"></b><br>Нажмите на батарею, чтобы решать задачи<span id="units" hidden></span><div id="comfort" role="status"></div></div>
+<button id="wardrobe" title="Походное снаряжение и шапки" aria-label="Открыть коллекцию головных уборов"><svg viewBox="0 0 70 112"><ellipse cx="34" cy="106" rx="18" ry="3" fill="#192d47" opacity=".65"/><path d="M37 18L32 100" stroke="#1b293e" stroke-width="8" stroke-linecap="round"/><path d="M35 21L31 97" stroke="#b8996d" stroke-width="4" stroke-linecap="round"/><path d="M35 19v17M31 94v10" stroke="#53677e" stroke-width="7" stroke-linecap="round"/><path d="M26 29q-17 1-10 15t18 0" fill="none" stroke="#6b849d" stroke-width="3"/><g transform="translate(0 3) rotate(-8 35 15)"><path d="M8 28Q5 7 28 5Q51 2 58 26Z" fill="#a84f5b" stroke="#643e51" stroke-width="2"/><path d="M17 25Q17 10 26 8M28 25V8M39 25Q39 11 34 8M49 25Q46 12 41 10" fill="none" stroke="#d57b80" stroke-width="2"/><rect x="7" y="24" width="52" height="9" rx="4" fill="#e2aaa0"/><circle cx="30" cy="4" r="6" fill="#e6b2a2"/></g></svg></button>
+<button id="expeditionButton" hidden>Отправить в экспедицию</button>
+
+<button id="solve" disabled title="Решать задачи" aria-label="Батарея — открыть задачи"><span id="batteryMeta"><b id="percent"></b><span id="batteryTime"></span></span><div id="track"><div id="bar"></div><div id="cells"></div></div></button>
+<div id="info"><b id="status"></b><span id="units" hidden></span><div id="comfort" role="status"></div><div id="expeditionDetails" role="status" hidden></div></div>
 </div>
+
+
+
+
+
