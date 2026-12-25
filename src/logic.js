@@ -355,6 +355,7 @@ async function test(){
  if($('hatGrid').children.length!==21)throw Error('wardrobe')
  $('hatGrid').querySelector('button:not(.empty):not(:disabled)').click()
  if(!state.equippedHat||!$('hatOnCat').children.length)throw Error('equip')
+ if(getComputedStyle($('catSpin')).transform!=='none')throw Error('hat changed cat size')
  $('hatGrid').firstElementChild.click()
  if(state.equippedHat||$('hatOnCat').children.length)throw Error('unequip')
  state=fresh()

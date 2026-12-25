@@ -65,8 +65,6 @@ body:has(#panel:not([hidden])) #world{left:calc(50% - var(--camera-shift))}
 #phoneFur{display:none}
 #catArt[data-mode=phone] #phoneFur{display:block}
 #catArt[data-mode=phone] #torso .torsoShade{visibility:hidden}
-#catArt[data-hat]:not([data-hat=none]) #catSpin{transform:translate(160px,235px) scale(.86) translate(-160px,-235px)}
-#catArt:is([data-hat=sombrero],[data-hat=pirate],[data-hat=wizard],[data-hat=cowboy]) #catSpin{transform:translate(160px,235px) scale(.78) translate(-160px,-235px)}
 #catArt .scrollPaw{animation:tapScreen 1.45s ease-in-out infinite}
 @keyframes tapScreen{0%,55%,100%{transform:none}17%,39%{transform:translate(-9px,-7px)}28%{transform:translate(-1px,-4px)}}
 .cold #catArt{filter:brightness(.8) saturate(.55)}

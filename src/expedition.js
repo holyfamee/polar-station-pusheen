@@ -66,9 +66,10 @@ function drawEquippedHat(){
   $('hatOnCat').dataset.hat=key
   $('catArt').dataset.hat=key
   const helmet=key==='astronaut',wide=['sombrero','pirate','wizard','cowboy'].includes(key)
-  const scale=helmet?1.48:wide?1.65:key==='pilot'?1.31:1.13
+  const scale=helmet?1.48:wide?1.42:key==='pilot'?1.31:1.13
+  const heightScale=helmet||key==='pilot'?scale:.78
   const x=key==='cap'?108:112,y=helmet?146:key==='pilot'?132:key==='ushanka'?115:wide?106:100
-  $('hatOnCat').setAttribute('transform','translate('+x+' '+y+') scale('+scale+') translate(-60 -'+(helmet?46:40)+')')
+  $('hatOnCat').setAttribute('transform','translate('+x+' '+y+') scale('+scale+' '+heightScale+') translate(-60 -'+(helmet?46:40)+')')
  }
 }
 function canDepart(now){

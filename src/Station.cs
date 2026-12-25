@@ -10,9 +10,9 @@ using Microsoft.Web.WebView2.WinForms;
 
 [assembly: System.Reflection.AssemblyTitle("Полярная станция Пушина")]
 [assembly: System.Reflection.AssemblyProduct("Полярная станция Пушина")]
-[assembly: System.Reflection.AssemblyVersion("0.1.2.0")]
-[assembly: System.Reflection.AssemblyFileVersion("0.1.2.0")]
-[assembly: System.Reflection.AssemblyInformationalVersion("0.1.2 release")]
+[assembly: System.Reflection.AssemblyVersion("0.1.3.0")]
+[assembly: System.Reflection.AssemblyFileVersion("0.1.3.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("0.1.3 release")]
 static class Program {
 #if SELFTEST
     internal static readonly bool Testing=Array.IndexOf(Environment.GetCommandLineArgs(),"--test")>=0;
@@ -175,7 +175,7 @@ class Station : Form {
         try{
             using(var client=new System.Net.Http.HttpClient()){
                 client.Timeout=TimeSpan.FromSeconds(12);
-                client.DefaultRequestHeaders.UserAgent.ParseAdd("PolarStation/0.1.2");
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("PolarStation/0.1.3");
                 client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
                 var json=await client.GetStringAsync(ReleasesApi);
                 updateUrl=AvailableUpdate(json,typeof(Station).Assembly.GetName().Version);
@@ -272,7 +272,7 @@ class Station : Form {
                 string path=catalog?"/prob_catalog":"/test?filter=all&category_id="+parts[2]+"&page="+(offset/5+1);
                 using(var client=new System.Net.Http.HttpClient()){
                     client.Timeout=TimeSpan.FromSeconds(25);
-                    client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64) PolarStation/0.1.2");
+                    client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64) PolarStation/0.1.3");
                     var html=Encoding.UTF8.GetString(await client.GetByteArrayAsync(site+path));
                     if(!catalog){
                         // The site groups five problems per response. Only expose the selected one to WebView.
