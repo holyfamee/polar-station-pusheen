@@ -11,13 +11,10 @@ body:has(#panel:not([hidden])) #energy{translate:min(0px,calc(48vw - 565px)) 0}
 
 body{display:block;overflow:hidden;background:#050d1c;color:#ecf6ff;font:15px "Segoe UI"}
 canvas,#land{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#aurora{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-#aurora canvas{position:absolute;inset:auto;left:-4%;top:0;width:108%;height:70%;will-change:transform,opacity;transform-origin:50% 30%}
-#auroraA{animation:auroraFlow 16s ease-in-out infinite alternate}
-#auroraB{animation:auroraDrift 21s ease-in-out infinite alternate}
-@keyframes auroraFlow{0%{transform:translate3d(-4%,2%,0) scale(1.04,.96) skewX(-3deg);opacity:.78}35%{transform:translate3d(1%,-4%,0) scale(1.10,1.12) skewX(5deg);opacity:1}70%{transform:translate3d(5%,1%,0) scale(1.06,1.03) skewX(1deg);opacity:.88}100%{transform:translate3d(4%,4%,0) scale(1.03,.94) skewX(-4deg);opacity:.95}}
-@keyframes auroraDrift{0%{transform:translate3d(6%,-3%,0) scale(1.07,1.06) skewX(2deg);opacity:.40}40%{transform:translate3d(-2%,4%,0) scale(1.04,.94) skewX(-5deg);opacity:.72}75%{transform:translate3d(-6%,-1%,0) scale(1.11,1.10) skewX(-1deg);opacity:.56}100%{transform:translate3d(-4%,-4%,0) scale(1.08,1.03) skewX(4deg);opacity:.66}}
-@media(prefers-reduced-motion:reduce){#aurora canvas{animation:none}}
+#aurora{position:absolute;inset:0;pointer-events:none;overflow:hidden;mix-blend-mode:screen}
+#aurora canvas{position:absolute;inset:auto;left:0;top:0;width:100%;height:70%;pointer-events:none}
+#auroraA{filter:blur(.9px)}
+#auroraB{filter:blur(1.2px)}
 #skyEvents{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #satellite{position:absolute;left:0;top:0;pointer-events:auto;background:none;border:0;box-shadow:none;padding:5px;width:42px;height:27px;will-change:transform;transition:none}
 #satellite svg{width:32px;height:17px;filter:drop-shadow(0 0 6px #bde8ff55)}
@@ -119,7 +116,7 @@ dialog{width:390px}dialog::backdrop{background:#03091688}
 #reset{color:#ffb4a8}#back{margin-top:12px}#cats{max-height:17vh;overflow:auto}#ids{gap:7px}
 @media(max-height:650px){.grid{gap:6px}.grid button{width:43px;height:43px}#energy{bottom:4%}#panel{padding:15px}}
 </style>
-<div id="world"><canvas id="sky"></canvas><div id="aurora" aria-hidden="true"><canvas id="auroraA"></canvas><canvas id="auroraB"></canvas></div><div id="skyEvents"></div>
+<div id="world"><canvas id="sky"></canvas><div id="aurora" aria-hidden="true"><canvas id="auroraA"></canvas><canvas id="auroraB" hidden></canvas></div><div id="skyEvents"></div>
 <svg id="land" viewBox="0 0 1440 900" preserveAspectRatio="none">
 <defs>
 <linearGradient id="snow" x2="0" y2="1"><stop stop-color="#647b99"/><stop offset=".23" stop-color="#354a69"/><stop offset="1" stop-color="#071121"/></linearGradient>

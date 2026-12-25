@@ -3,32 +3,125 @@ const stars=Array.from({length:1700},()=>[r(),r()*.57,r()**5*1.35+.25,r()*10])
 const farSnow=$('farSnow').getContext('2d')
 const flakes=Array.from({length:430},()=>({x:r(),y:r(),z:r()**3*1.9+.45,p:r()*10}))
 let snowTime=0
-const curtain=document.createElement('canvas'),a=curtain.getContext('2d')
-curtain.width=660;curtain.height=320
-// Render the aurora textures once, then let the compositor animate the layers.
-function paintAurora(canvas,layer){
- canvas.width=660;canvas.height=320
- const ctx=canvas.getContext('2d')
- a.clearRect(0,0,660,320)
- for(let i=-40;i<700;i++){
-  const x=i/660,y=158+55*Math.sin(x*5+.35*layer)+16*Math.sin(14*x+layer)+6*Math.sin(33*x)+layer*38
-  const length=180+45*Math.sin(x*17-layer*.25)
-  const pink=1/(1+Math.exp((x-.35)*17))
-  const color=layer?'66,240,186':Math.round(75+172*pink)+','+Math.round(248-166*pink)+',191'
-  const gradient=a.createLinearGradient(0,y-length,0,y+23)
-  for(const [offset,alpha] of [[0,0],[.5,.22],[.79,.65],[.88,.96],[.91,.28],[1,0]])gradient.addColorStop(offset,'rgba('+color+','+alpha+')')
-  a.globalAlpha=(.60+.13*Math.sin(i*.19)+.08*Math.sin(i*.69)+.1*rNoise(i,layer))*(.64+.35*Math.sin(x*16+layer))*(layer?.55:1)*Math.min(1,Math.max(0,5*x),Math.max(0,5-5*x))
-  a.fillStyle=gradient
-  a.setTransform(1,0,.24,1,-.24*y,0)
-  a.fillRect(i,y-length,1.3,length+24)
+const auroraCanvas=$('auroraA')
+const auroraMotion=matchMedia('(prefers-reduced-motion: reduce)')
+let auroraGL,auroraTime,auroraFallback
+function initAurora(){
+ const gl=auroraCanvas.getContext('webgl',{alpha:true,premultipliedAlpha:false,antialias:false,preserveDrawingBuffer:false})
+ if(!gl)return false
+ const vertex='attribute vec2 position;void main(){gl_Position=vec4(position,0.,1.);}'
+ const fragment=`
+ precision highp float;
+ uniform float time;
+ uniform vec2 resolution;
+ float hash(float x){return fract(sin(x*127.1+311.7)*43758.5453);}
+ float field(float x){
+  float k=floor(x),f=fract(x);
+  return mix(hash(k),hash(k+1.),f*f*(3.-2.*f));
+ }
+ float heightAt(float x,float layer){
+  return 158.+55.*sin(x*5.+.35*sin(time*.22))+16.*sin(14.*x+time*.23)+6.*sin(33.*x-time*.3)+layer*44.;
+ }
+ float profile(float u){
+  if(u<0.||u>1.)return 0.;
+  if(u<.5)return mix(0.,.22,u/.5);
+  if(u<.79)return mix(.22,.65,(u-.5)/.29);
+  if(u<.88)return mix(.65,.96,(u-.79)/.09);
+  if(u<.91)return mix(.96,.28,(u-.88)/.03);
+  return mix(.28,0.,(u-.91)/.09);
+ }
+ vec4 ray(vec2 pixel,float layer){
+  // Solve the original 0.24 horizontal shear at the lower edge of each ray.
+  float x=pixel.x/660.;
+  for(int n=0;n<3;n++)x=(pixel.x-.24*(pixel.y-heightAt(x,layer)))/660.;
+  float i=x*660.,y=heightAt(x,layer),len=180.+45.*sin(x*17.-time*.25);
+  float pink=1./(1.+exp((x-.35)*17.));
+  vec3 color=layer>.5?vec3(66.,240.,186.):vec3(75.+172.*pink,248.-166.*pink,191.);
+  float folds=field(i*.027+layer*14.+time*.035);
+  float rays=field(i*.12+layer*7.-time*.065);
+  float fine=field(i*.39+layer*3.+time*.06);
+  float alpha=(.38+.32*folds+.18*rays+.08*fine)*(.46+.54*smoothstep(.15,.83,folds));
+  alpha*=.74+.26*sin(x*16.+time*.31);
+  alpha*=layer>.5?.24:1.;
+  alpha*=clamp(min(5.*x,5.-5.*x),0.,1.);
+  float core=profile((pixel.y-y+len)/(len+24.));
+  float glow=profile((pixel.y-y+len+8.)/(len+40.));
+  alpha*=min(1.,core+glow*.38);
+  return vec4(color/255.*alpha,alpha);
+ }
+ vec4 curtain(vec2 p){
+  vec4 a=ray(p,0.),b=ray(p,1.);
+  return b+a*(1.-b.a);
+ }
+ void main(){
+  vec2 p=vec2(gl_FragCoord.x/resolution.x*660.,(1.-gl_FragCoord.y/resolution.y)*320.);
+  vec4 total=curtain(p);
+  gl_FragColor=vec4(total.rgb/max(total.a,.0001),1.-pow(1.-total.a,1.55));
+ }`
+ function shader(type,source){
+  const item=gl.createShader(type);gl.shaderSource(item,source);gl.compileShader(item)
+  if(!gl.getShaderParameter(item,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(item))
+  return item
+ }
+ try{
+  const program=gl.createProgram()
+  gl.attachShader(program,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(program)
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
+  gl.useProgram(program)
+  const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW)
+  const position=gl.getAttribLocation(program,'position')
+  gl.enableVertexAttribArray(position);gl.vertexAttribPointer(position,2,gl.FLOAT,false,0,0)
+  gl.uniform2f(gl.getUniformLocation(program,'resolution'),auroraCanvas.width,auroraCanvas.height)
+  gl.viewport(0,0,auroraCanvas.width,auroraCanvas.height)
+  auroraTime=gl.getUniformLocation(program,'time');auroraGL=gl
+  return true
+ }catch{return false}
+}
+function setupFallback(){
+ // The same ray formula uses cached gradient strips when WebGL is unavailable.
+ const canvas=$('auroraB')
+ canvas.width=660;canvas.height=320;canvas.hidden=false;auroraCanvas.hidden=true
+ const ctx=canvas.getContext('2d'),texture=document.createElement('canvas')
+ texture.width=661;texture.height=128
+ const colors=texture.getContext('2d')
+ for(let i=0;i<660;i++){
+  const pink=1/(1+Math.exp((i/660-.35)*17))
+  const c=Math.round(75+172*pink)+','+Math.round(248-166*pink)+',191'
+  const g=colors.createLinearGradient(0,0,0,128)
+  for(const [k,v] of [[0,0],[.5,.22],[.79,.65],[.88,.96],[.91,.28],[1,0]])g.addColorStop(k,'rgba('+c+','+v+')')
+  colors.fillStyle=g;colors.fillRect(i,0,1,128)
+ }
+ const green=colors.createLinearGradient(0,0,0,128)
+ for(const [k,v] of [[0,0],[.5,.22],[.79,.65],[.88,.96],[.91,.28],[1,0]])green.addColorStop(k,'rgba(66,240,186,'+v+')')
+ colors.fillStyle=green;colors.fillRect(660,0,1,128)
+ auroraFallback={ctx,texture}
+}
+auroraCanvas.width=660;auroraCanvas.height=320
+if(!initAurora())setupFallback()
+auroraCanvas.addEventListener('webglcontextlost',event=>{event.preventDefault();auroraGL=null;setupFallback()})
+function drawAurora(t){
+ if(auroraMotion.matches)t=0
+ if(auroraGL){
+  auroraGL.uniform1f(auroraTime,t)
+  auroraGL.drawArrays(auroraGL.TRIANGLE_STRIP,0,4)
+  return
+ }
+ const {ctx:a,texture}=auroraFallback
+ a.resetTransform();a.clearRect(0,0,660,320)
+ const s=Math.sin
+ const hash=x=>{const h=s(x*127.1+311.7)*43758.5453;return h-Math.floor(h)}
+ const field=x=>{const k=Math.floor(x),f=x-k;return hash(k)+(hash(k+1)-hash(k))*f*f*(3-2*f)}
+ const smooth=x=>{const u=Math.max(0,Math.min(1,(x-.15)/.68));return u*u*(3-2*u)}
+ for(let j=0;j<2;j++)for(let i=0;i<660;i++){
+  const x=i/660,y=158+55*s(x*5+.35*s(t*.22))+16*s(14*x+t*.23)+6*s(33*x-t*.3)+j*44
+  const l=180+45*s(x*17-t*.25)
+  const folds=field(i*.027+j*14+t*.035),rays=field(i*.12+j*7-t*.065),fine=field(i*.39+j*3+t*.06)
+  a.globalAlpha=Math.min(1,(.38+.32*folds+.18*rays+.08*fine)*(.46+.54*smooth(folds))*(.74+.26*s(x*16+t*.31))*1.55)*(j?.24:1)*Math.min(1,5*x,5-5*x)
+  a.setTransform(1,0,.24,1,-.24*y,0);a.drawImage(texture,j?660:i,0,1,128,i,y-l,1.3,l+24)
  }
  a.resetTransform();a.globalAlpha=1
- ctx.filter='blur(6px)';ctx.drawImage(curtain,0,0)
- ctx.filter='none';ctx.globalAlpha=.75;ctx.drawImage(curtain,0,0)
- ctx.globalAlpha=1
 }
-paintAurora($('auroraA'),0)
-paintAurora($('auroraB'),1)
 let last=0,lastSky=0
 const snowBursts=[]
 function resizeScene(){
@@ -130,6 +223,7 @@ function frame(ms){
  snowTime+=dt
  last=ms
  drawIons(ms/1000)
+ drawAurora(ms/1000)
  const t=ms/1000,w=$('world').clientWidth,h=$('world').clientHeight,s=Math.sin
  const resized=sky.canvas.width!==w||sky.canvas.height!==h
  if(resized)for(let ctx of [sky,snow,farSnow]){ctx.canvas.width=w;ctx.canvas.height=h}
@@ -255,7 +349,3 @@ function wind(){
  }
  $('sound').classList.toggle('muted',state.muted)
 }
-
-
-
-

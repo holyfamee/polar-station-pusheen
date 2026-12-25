@@ -301,11 +301,21 @@ async function shot(i){
 }
 async function test(){
  init()
- if($('auroraA').width!==660||$('auroraB').height!==320)throw Error('aurora textures')
+ if($('auroraA').width!==660||$('auroraA').height!==320)throw Error('aurora textures')
+ const sampleAurora=()=>{
+  if(auroraGL){
+   const bytes=new Uint8Array(64*64*4)
+   auroraGL.readPixels(298,128,64,64,auroraGL.RGBA,auroraGL.UNSIGNED_BYTE,bytes)
+   return bytes
+  }
+  return auroraFallback.ctx.getImageData(298,128,64,64).data
+ }
+ drawAurora(0)
+ const initialLight=sampleAurora()
+ if(!initialLight.some((value,i)=>i%4===3&&value>0))throw Error('empty aurora')
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  const aurora=$('auroraA'),before=getComputedStyle(aurora).transform
-  await new Promise(ok=>setTimeout(ok,350))
-  if(!aurora.getAnimations().length||getComputedStyle(aurora).transform===before)throw Error('aurora animation')
+  drawAurora(3)
+  if(!sampleAurora().some((value,i)=>value!==initialLight[i]))throw Error('aurora animation')
  }
  const streakStart=Date.now()
  state=fresh()
@@ -519,7 +529,7 @@ async function test(){
  $('wardrobeDialog').close()
  state.warmSince=state.time-2*DAY;tick(state.time)
  await shot(6)
- post('result OK audio '+audio.state)
+ post('result OK audio '+audio.state+' aurora '+(auroraGL?'WebGL':'Canvas'))
 }
 // TEST-END
 chrome.webview.addEventListener('message',async e=>{
