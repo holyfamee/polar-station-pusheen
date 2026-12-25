@@ -5,6 +5,30 @@ const flakes=Array.from({length:430},()=>({x:r(),y:r(),z:r()**3*1.9+.45,p:r()*10
 let snowTime=0
 const curtain=document.createElement('canvas'),a=curtain.getContext('2d')
 curtain.width=660;curtain.height=320
+// Render the aurora textures once, then let the compositor animate the layers.
+function paintAurora(canvas,layer){
+ canvas.width=660;canvas.height=320
+ const ctx=canvas.getContext('2d')
+ a.clearRect(0,0,660,320)
+ for(let i=-40;i<700;i++){
+  const x=i/660,y=158+55*Math.sin(x*5+.35*layer)+16*Math.sin(14*x+layer)+6*Math.sin(33*x)+layer*38
+  const length=180+45*Math.sin(x*17-layer*.25)
+  const pink=1/(1+Math.exp((x-.35)*17))
+  const color=layer?'66,240,186':Math.round(75+172*pink)+','+Math.round(248-166*pink)+',191'
+  const gradient=a.createLinearGradient(0,y-length,0,y+23)
+  for(const [offset,alpha] of [[0,0],[.5,.22],[.79,.65],[.88,.96],[.91,.28],[1,0]])gradient.addColorStop(offset,'rgba('+color+','+alpha+')')
+  a.globalAlpha=(.60+.13*Math.sin(i*.19)+.08*Math.sin(i*.69)+.1*rNoise(i,layer))*(.64+.35*Math.sin(x*16+layer))*(layer?.55:1)*Math.min(1,Math.max(0,5*x),Math.max(0,5-5*x))
+  a.fillStyle=gradient
+  a.setTransform(1,0,.24,1,-.24*y,0)
+  a.fillRect(i,y-length,1.3,length+24)
+ }
+ a.resetTransform();a.globalAlpha=1
+ ctx.filter='blur(6px)';ctx.drawImage(curtain,0,0)
+ ctx.filter='none';ctx.globalAlpha=.75;ctx.drawImage(curtain,0,0)
+ ctx.globalAlpha=1
+}
+paintAurora($('auroraA'),0)
+paintAurora($('auroraB'),1)
 let last=0,lastSky=0
 const snowBursts=[]
 function resizeScene(){
@@ -114,19 +138,7 @@ function frame(ms){
  let g=sky.createLinearGradient(0,0,0,h*.59)
  g.addColorStop(0,'#03081b');g.addColorStop(.52,'#17213e');g.addColorStop(1,'#775572')
  sky.fillStyle=g;sky.fillRect(0,0,w,h)
- a.clearRect(0,0,660,320)
- for(let j=0;j<2;j++)for(let i=-40;i<700;i++){
- let x=i/660,y=158+55*s(x*5+.35*s(t*.22))+16*s(14*x+t*.23)+6*s(33*x-t*.3)+j*44
- let l=180+45*s(x*17-t*.25),pink=1/(1+Math.exp((x-.35)*17)),c=j?'66,240,186':Math.round(75+172*pink)+','+Math.round(248-166*pink)+',191'
- let b=a.createLinearGradient(0,y-l,0,y+23)
- for(let [k,v] of [[0,0],[.5,.22],[.79,.65],[.88,.96],[.91,.28],[1,0]])b.addColorStop(k,'rgba('+c+','+v+')')
- a.globalAlpha=(.52+.13*s(i*.19+t)+.08*s(i*.69-t)+.1*rNoise(i,t))*(.64+.35*s(x*16+t*.31))*(j?.24:1)*Math.min(1,Math.max(0,5*x),Math.max(0,5-5*x))
- a.fillStyle=b;a.setTransform(1,0,.24,1,-.24*y,0);a.fillRect(i,y-l,1.3,l+24)
- }
- a.resetTransform()
- sky.globalCompositeOperation='screen'
- for(let blur of [20,2]){sky.filter='blur('+blur+'px)';sky.drawImage(curtain,0,0,w,h*.7)}
- sky.filter='none';sky.fillStyle='#e2f6ff'
+ sky.fillStyle='#e2f6ff'
  for(let [x,y,z,p] of stars){
  sky.globalAlpha=(.64+.35*s(t*1.7+p*7))*(1-y)
  sky.fillRect(x*w,y*h,z,z)

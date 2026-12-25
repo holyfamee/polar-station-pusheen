@@ -286,6 +286,12 @@ async function shot(i){
 }
 async function test(){
  init()
+ if($('auroraA').width!==660||$('auroraB').height!==320)throw Error('aurora textures')
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const aurora=$('auroraA'),before=getComputedStyle(aurora).transform
+  await new Promise(ok=>setTimeout(ok,350))
+  if(!aurora.getAnimations().length||getComputedStyle(aurora).transform===before)throw Error('aurora animation')
+ }
  const streakStart=Date.now()
  state=fresh()
  state.time=streakStart;state.power=20;delete state.warmSince
