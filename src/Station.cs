@@ -10,9 +10,9 @@ using Microsoft.Web.WebView2.WinForms;
 
 [assembly: System.Reflection.AssemblyTitle("Полярная станция Пушина")]
 [assembly: System.Reflection.AssemblyProduct("Полярная станция Пушина")]
-[assembly: System.Reflection.AssemblyVersion("0.1.1.0")]
-[assembly: System.Reflection.AssemblyFileVersion("0.1.1.0")]
-[assembly: System.Reflection.AssemblyInformationalVersion("0.1.1 release")]
+[assembly: System.Reflection.AssemblyVersion("0.1.2.0")]
+[assembly: System.Reflection.AssemblyFileVersion("0.1.2.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("0.1.2 release")]
 static class Program {
 #if SELFTEST
     internal static readonly bool Testing=Array.IndexOf(Environment.GetCommandLineArgs(),"--test")>=0;
@@ -149,7 +149,7 @@ class Station : Form {
         try{
             using(var client=new System.Net.Http.HttpClient()){
                 client.Timeout=TimeSpan.FromSeconds(12);
-                client.DefaultRequestHeaders.UserAgent.ParseAdd("PolarStation/0.1.1");
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("PolarStation/0.1.2");
                 client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
                 var json=await client.GetStringAsync(ReleasesApi);
                 updateUrl=AvailableUpdate(json,typeof(Station).Assembly.GetName().Version);
@@ -160,11 +160,11 @@ class Station : Form {
     }
 #if SELFTEST
     static void TestUpdate(){
-        var installed=new Version(0,1,1,0);
-        foreach(var tag in new[]{"v0.1.0","v0.1.1","v0.1.2","v0.2.0","v1.0.0-rc1"}){
+        var installed=new Version(0,1,2,0);
+        foreach(var tag in new[]{"v0.1.0","v0.1.1","v0.1.2","v0.1.3","v0.2.0","v1.0.0-rc1"}){
             var url=ReleaseRepository+"/releases/download/"+tag+"/PolarStation.exe";
             var json="{\"tag_name\":\""+tag+"\",\"assets\":[{\"name\":\"PolarStation.exe\",\"browser_download_url\":\""+url+"\"}]}";
-            bool expected=tag=="v0.1.2"||tag=="v0.2.0";
+            bool expected=tag=="v0.1.3"||tag=="v0.2.0";
             if((AvailableUpdate(json,installed)!=null)!=expected)throw new InvalidOperationException("Update comparison: "+tag);
         }
     }
@@ -210,7 +210,7 @@ class Station : Form {
                 string path=catalog?"/prob_catalog":"/test?filter=all&category_id="+parts[2]+"&page="+(offset/5+1);
                 using(var client=new System.Net.Http.HttpClient()){
                     client.Timeout=TimeSpan.FromSeconds(25);
-                    client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64) PolarStation/0.1.1");
+                    client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64) PolarStation/0.1.2");
                     var html=Encoding.UTF8.GetString(await client.GetByteArrayAsync(site+path));
                     if(!catalog){
                         // The site groups five problems per response. Only expose the selected one to WebView.
@@ -233,5 +233,3 @@ class Station : Form {
         }
     }
 }
-
-

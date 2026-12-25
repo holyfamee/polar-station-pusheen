@@ -34,11 +34,20 @@ document.addEventListener('keydown',e=>{
  if(text)getSelection().selectAllChildren(text)
 })
 function tick(now=Date.now()){
+ // A legacy save establishes the earliest verified warm moment.
+ if(state.warmSince===undefined)state.warmSince=state.power>0?state.time:null
  if(now>state.time){
  state.power=Math.max(0,state.power-(now-state.time)/8640000)
  state.time=now
  }
  let p=state.power,fmt=v=>v.toLocaleString('ru',{maximumFractionDigits:2})
+ if(p<=0)state.warmSince=null
+ else if(!Number.isFinite(state.warmSince))state.warmSince=state.time
+ const warmDays=state.warmSince===null?0:Math.max(0,Math.floor((state.time-state.warmSince)/86400000))
+ const lastDigit=warmDays%10,lastTwo=warmDays%100
+ const dayWord=lastTwo>=11&&lastTwo<=14?'дней':lastDigit===1?'день':lastDigit>=2&&lastDigit<=4?'дня':'дней'
+ $('streak').hidden=p<=0||warmDays<2
+ $('streak').textContent=p>0?'Пушин не знает, что такое холод, уже '+warmDays+' '+dayWord+'.':'Серия без замерзания прервана'
  $('percent').textContent=(p>0?Math.max(1,Math.round(p*5)):0)+'%'
  $('batteryTime').textContent=formatDuration(p*8640000)
  $('units').textContent=fmt(p)+' из 20'
@@ -52,13 +61,13 @@ function tick(now=Date.now()){
  $('dish').setAttribute('aria-disabled',String(!p))
  if(changed&&audio)wind()
  const full=p*5>=99.995
- const high=p>=18
+ const high=p>=18&&p<=20
  document.body.classList.toggle('full',full)
  document.body.classList.toggle('high',high)
  $('status').textContent=full?'Полный заряд':p?'Станция работает':'Станция замёрзла'
  const comfort=$('comfort')
- const message=p===0?'Пушин замёрз, немедленно решите задачу!':p<8?'Пушин замерзает':'Пушину тепло'
- comfort.classList.toggle('chilly',p>0&&p<8)
+ const message=p===0?'Пушин замёрз, немедленно решите задачу!':p<4?'Батарея скоро разрядится':'Пушину тепло'
+ comfort.classList.toggle('chilly',p>0&&p<4)
  if(comfort.textContent!==message)comfort.textContent=message
  updateExpedition(now)
 }
@@ -151,6 +160,3 @@ document.addEventListener('click',e=>{let a=e.target.closest('a');if(a){e.preven
 const pick=a=>a[Math.floor(Math.random()*a.length)]
 /*weather*/
 /*logic*/</script></html>
-
-
-

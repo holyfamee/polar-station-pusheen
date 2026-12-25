@@ -30,6 +30,8 @@ body:has(#panel:not([hidden])) #world{left:calc(50% - 175px - 1vw)}
 #comfort{margin:14px auto 0;color:#ffdf91;font-size:1.13em;font-weight:600;text-shadow:0 2px 6px #071326}
 #comfort.chilly{color:#a7e4ff}
 .cold #comfort{color:#ffb5a3}
+#streak{margin:8px auto 0;color:#d4be91;font-size:12px;line-height:1.35}
+.cold #streak{color:#9db1c7}
 #panel,#hud{z-index:3}
 #beacon{position:absolute;left:60%;top:3.3%;width:1%;height:2%;border-radius:50%;background:#ff7760;box-shadow:0 0 15px 6px #ff392f;animation:pulse 2.8s infinite}
 .cold #beacon{display:none}
@@ -141,10 +143,5 @@ M493 661H713L705 696 698 669H627L619 687 613 669H518L509 716Z"/></svg>
 <button id="expeditionButton" hidden>Отправить в экспедицию</button>
 
 <button id="solve" disabled title="Решать задачи" aria-label="Батарея — открыть задачи"><span id="batteryMeta"><b id="percent"></b><span id="batteryTime"></span></span><div id="track"><div id="bar"></div><div id="cells"></div></div></button>
-<div id="info"><b id="status"></b><span id="units" hidden></span><div id="comfort" role="status"></div><div id="expeditionDetails" role="status" hidden></div></div>
+<div id="info"><b id="status"></b><span id="units" hidden></span><div id="comfort" role="status"></div><div id="streak" hidden></div><div id="expeditionDetails" role="status" hidden></div></div>
 </div>
-
-
-
-
-

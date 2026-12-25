@@ -1,5 +1,5 @@
 let n=1,category=0,index=1,count=1,busy=false,ack=null
-const fresh=()=>({time:Date.now(),power:10,subject:state?.subject||'inf',positions:{},done:[],viewed:[],hats:[],equippedHat:null,expedition:null,nextExpedition:0,volume:state?.volume??12,music:state?.music??14,catVolume:state?.catVolume??24,muted:state?.muted??false})
+const fresh=()=>({time:Date.now(),power:10,warmSince:Date.now(),subject:state?.subject||'inf',positions:{},done:[],viewed:[],hats:[],equippedHat:null,expedition:null,nextExpedition:0,volume:state?.volume??12,music:state?.music??14,catVolume:state?.catVolume??24,muted:state?.muted??false})
 function save(callback){
  if(callback)ack=callback
  post('save'+JSON.stringify(state))
@@ -286,6 +286,25 @@ async function shot(i){
 }
 async function test(){
  init()
+ const streakStart=Date.now()
+ state=fresh()
+ state.time=streakStart;state.power=20;delete state.warmSince
+ tick(streakStart+24*HOUR)
+ if(state.power!==10||state.warmSince!==streakStart||!$('streak').hidden||!$('streak').textContent.endsWith('1 день.'))throw Error('offline warm streak')
+ state.power=20
+ tick(streakStart+48*HOUR)
+ if($('streak').hidden||!$('streak').textContent.endsWith('2 дня.'))throw Error('warm streak days')
+ for(const [days,word] of [[5,'дней'],[11,'дней'],[21,'день'],[22,'дня'],[25,'дней']]){
+  state.warmSince=state.time-days*DAY;tick(state.time)
+  if(!$('streak').textContent.endsWith(days+' '+word+'.'))throw Error('streak grammar '+days)
+ }
+ state.warmSince=streakStart;tick(state.time)
+ await shot(4)
+ state=JSON.parse(JSON.stringify(state))
+ tick(streakStart+72*HOUR)
+ if(state.power!==0||state.warmSince!==null||!$('streak').hidden)throw Error('offline freeze streak')
+ if(!reward('streak-test',streakStart+73*HOUR)||state.warmSince!==streakStart+73*HOUR||!$('streak').hidden)throw Error('thaw streak reset')
+ state=fresh();tick()
  const testStart=state.time
  if(hatCatalog.length!==20||new Set(hatCatalog.map(h=>h[0])).size!==20)throw Error('hat catalog')
  state.power=17.99;tick(testStart)
@@ -456,10 +475,10 @@ async function test(){
  if(eligible(task.id)||$('body').querySelector('.explain').hidden)throw Error('solution')
  await shot(9)
  $('card').close();panel(false)
- for(const [power,label] of [[8,'Пушину тепло'],[7.999,'Пушин замерзает'],[6,'Пушин замерзает'],[0,'Пушин замёрз, немедленно решите задачу!']]){
+ for(const [power,label] of [[8,'Пушину тепло'],[4,'Пушину тепло'],[3.999,'Батарея скоро разрядится'],[2,'Батарея скоро разрядится'],[0,'Пушин замёрз, немедленно решите задачу!']]){
   state.power=power;tick(state.time)
   if($('comfort').textContent!==label)throw Error('comfort '+power)
-  if(power===6)await shot(2)
+  if(power===2)await shot(2)
  }
  await shot(5)
  $('gear').click();$('reset').click();$('reset').click()
@@ -477,6 +496,8 @@ async function test(){
  renderWardrobe();$('wardrobeDialog').showModal()
  await shot(8)
  $('wardrobeDialog').close()
+ state.warmSince=state.time-2*DAY;tick(state.time)
+ await shot(6)
  post('result OK audio '+audio.state)
 }
 // TEST-END
@@ -503,7 +524,3 @@ chrome.webview.addEventListener('message',async e=>{
  if(m==='error')rejectPage(Error('network'))
 })
 post('start')
-
-
-
-
