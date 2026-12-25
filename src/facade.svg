@@ -105,6 +105,12 @@ svg:target path[fill="url(#glass)"],svg:target path[fill="#ffce7c"]{filter:brigh
 <path fill="url(#snowcap)" d="M1065 545l32-30 61-8 53 35-85-9z"/>
 <path fill="url(#rib)" d="M804 486H841V644H804Z M1036 489H1060V641H1036Z M1278 492H1303V639H1278Z"/>
 <path fill="url(#eaves)" d="M804 486h37v45h-37zM1036 489h24v45h-24zM1278 492h25v45h-25z"/>
+<!-- Recessed sills and wind-blown snow -->
+<path fill="#142338" d="M845 598h192l-12 11H856zm469 19h80l-8 9h-66z"/>
+<path fill="url(#snowcap)" d="M845 597l22-7 32 2 17 5zm115 0 34-7 26 1 17 6zm355 18 18-7 22 2 16 5z"/>
+<path fill="#ffdb9d" opacity=".48" d="M878 573h37v4h-37zm48 0h36v4h-36zm47 0h36v4h-36z"/>
+<path stroke="#0c1a31" opacity=".6" stroke-width="4" d="M821 536v89m227-93v93m243-96v96"/>
+<path stroke="#758da8" stroke-width="5" stroke-linecap="round" d="M821 547v1m0 65v1m227-67v1m0 65v1m243-67v1m0 65v1"/>
 <!-- Basement -->
 <path fill="url(#steel)" d="M260 656h1280v168H260z"/>
 <path stroke="#61728b" stroke-width="11" d="M269 654h1171M260 680h186m339-4h624"/>
@@ -132,6 +138,13 @@ svg:target path[fill="url(#glass)"],svg:target path[fill="#ffce7c"]{filter:brigh
 <path fill="#142339" d="M1544 690h128l101 135h-233z"/>
 <path stroke="#879fb9" stroke-width="9" d="M1540 700h147m-147 22h160m-160 22h178m-178 22h191m-191 22h208"/>
 <path stroke="#ae7260" stroke-width="10" fill="none" d="M1539 697v-62h32l82 105v70m29-118v-57h23l64 95v73"/>
+<path fill="#17283c" d="M1569 575h62v50h-62z"/>
+<path fill="url(#glass)" d="M1575 581h50v37h-50z"/>
+<path fill="#ffefc4" opacity=".6" d="M1575 581h25l-25 24Z"/>
+<path fill="#652e3b" d="M1563 658h75v20h-75z"/>
+<path stroke="#ae7260" stroke-width="4" d="M1571 665h58m-58 7h58"/>
+<path fill="url(#snowcap)" d="M1551 698l17-5 36 5zm7 45 21-7 38 7zm112 24 30-7 31 7zm-51 26 34-9 49 9z"/>
+<path fill="none" stroke="#f4b07d" stroke-width="4" d="M1539 660v-25h32l82 105m29-82v-23h23l64 95"/>
 <!-- Bay window and cat -->
 <path fill="#0f1b30" opacity=".65" d="M420 536l382-26v159l-67 31H508l-88-46z"/>
 <path fill="url(#paint)" d="M419 504l80-45h215l66 47v145l-65 30H485l-66-34z"/>

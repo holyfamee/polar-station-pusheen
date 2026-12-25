@@ -125,22 +125,29 @@ function drawAurora(t){
 let last=0,lastSky=0
 const snowBursts=[]
 function resizeScene(){
- const factor=Math.min(innerWidth/1104,innerHeight/756)
+ const panel=Math.min(350,Math.round(innerWidth*.386))
+ const shift=panel/2+innerWidth*.01
+ const factor=Math.min(innerWidth/1104,innerHeight/756,(innerWidth-2*shift-16)/656)
+ document.documentElement.style.setProperty('--panel-width',panel+'px')
+ document.documentElement.style.setProperty('--camera-shift',shift+'px')
  document.documentElement.style.setProperty('--scene-scale',factor)
- $('world').style.width=Math.max(1544,(innerWidth+440)/factor)+'px'
- $('world').style.height=Math.max(756,innerHeight/factor)+'px'
+ const width=Math.max(1544,Math.ceil((innerWidth+2*shift+4)/factor))
+ const height=Math.max(756,Math.ceil((innerHeight+2)/factor))
+ $('world').style.width=width+'px'
+ $('world').style.height=height+'px'
+ const texture=$('snowTexture')
+ texture.setAttribute('x',719-width/2)
+ texture.setAttribute('y',449-height*.6)
+ texture.setAttribute('width',width+2)
+ texture.setAttribute('height',height*1.2+2)
+ const density=width*height/(1544*756)
+ while(stars.length<Math.min(9500,1700*density))stars.push([r(),r()*.57,r()**5*1.35+.25,r()*10])
+ while(flakes.length<Math.min(2200,430*density))flakes.push({x:r(),y:r(),z:r()**3*1.9+.45,p:r()*10})
+ stars.length=Math.min(stars.length,Math.ceil(1700*density))
+ flakes.length=Math.min(flakes.length,Math.ceil(430*density))
 }
 window.addEventListener('resize',resizeScene)
 resizeScene()
-for(const side of ['left','right']){
- const extension=$('land').cloneNode(true)
- extension.removeAttribute('id')
- extension.querySelector('#trail')?.remove()
- extension.querySelector('defs')?.remove()
- extension.classList.add('landExtension',side)
- extension.setAttribute('aria-hidden','true')
- $('land').before(extension)
-}
 let snowSound,satelliteSignal
 const skyIntervals={satellite:[75,150],meteor:[43,125],comet:[100,240],glint:[60,180]}
 const skyEventTimes=Object.fromEntries(Object.entries(skyIntervals).map(([kind,[lower,upper]])=>[kind,lower*.35+r()*(upper-lower)*.5]))
@@ -180,9 +187,9 @@ function createSatellite(){
  $('skyEvents').append(satellite)
  const distance=$('world').clientWidth+160
  const trajectory=Array.from({length:121},(_,i)=>{
-  const u=i/120,x=-80+distance*u,y=$('world').clientHeight/2-193-340*u*(1-u)
+  const u=i/120,x='calc('+100*u+'cqw + '+(160*u-80)+'px)',y=193+340*u*(1-u)
   const angle=Math.atan2(340*(2*u-1),distance)*180/Math.PI
-  return {transform:'translate3d('+x+'px,'+y+'px,0) rotate('+angle+'deg)'}
+  return {transform:'translate3d('+x+',calc(50cqh - '+y+'px),0) rotate('+angle+'deg)'}
  })
  const flight=satellite.animate(trajectory,{duration:distance*22,easing:'linear',fill:'forwards'})
  flight.onfinish=()=>satellite.remove()
@@ -198,7 +205,7 @@ function createSkyVisitor(kind){
  const endX=kind==='glint'?x:w+150
  const endY=y+(kind==='glint'?0:kind==='comet'?65:210)
  const angle=Math.atan2(endY-y,endX-x)*180/Math.PI
- const transform=(px,py)=>'translate3d('+px+'px,'+py+'px,0) rotate('+angle+'deg)'
+ const transform=(px,py)=>'translate3d('+100*px/w+'cqw,calc(50cqh + '+(py-h/2)+'px),0) rotate('+angle+'deg)'
  const start=transform(x,y),end=transform(endX,endY)
  const flight=effect.animate([
   {transform:start,opacity:kind==='glint'?0:.95,offset:0},
@@ -229,11 +236,13 @@ function frame(ms){
  if(resized)for(let ctx of [sky,snow,farSnow]){ctx.canvas.width=w;ctx.canvas.height=h}
  if(resized||ms-lastSky>=80){
  lastSky=ms
- let g=sky.createLinearGradient(0,0,0,h*.59)
+ let g=sky.createLinearGradient(0,0,0,h/2+68)
  g.addColorStop(0,'#03081b');g.addColorStop(.52,'#17213e');g.addColorStop(1,'#775572')
  sky.fillStyle=g;sky.fillRect(0,0,w,h)
+ sky.fillStyle='#071121';sky.fillRect(0,h/2+100,w,h)
  sky.fillStyle='#e2f6ff'
  for(let [x,y,z,p] of stars){
+ if(y*h>h/2+68)continue
  sky.globalAlpha=(.64+.35*s(t*1.7+p*7))*(1-y)
  sky.fillRect(x*w,y*h,z,z)
  if(z>1.5){sky.globalAlpha*=.4;sky.fillRect(x*w-3,y*h,8,1);sky.fillRect(x*w,y*h-3,1,8)}

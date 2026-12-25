@@ -232,7 +232,11 @@ class Station : Form {
 #endif
 #if SELFTEST
                 Send(test?(File.Exists(file)?"resume"+File.ReadAllText(file):"test"):("init"+(File.Exists(file)?File.ReadAllText(file):"")));
-            } else if(test && Regex.IsMatch(m,@"^shot[1-9]$")){
+            } else if(test && Regex.IsMatch(m,@"^layout(0|1|2|3)$")){
+                var sizes=new[]{new System.Drawing.Size(804,541),new System.Drawing.Size(804,804),new System.Drawing.Size(804,1240),new System.Drawing.Size(1860,541)};
+                ClientSize=sizes[m[6]-'0'];
+                Send("captured");
+            } else if(test && Regex.IsMatch(m,@"^shot([1-9]|layout[0-3])$")){
                 using(var output=File.Create("flat-"+m+".png"))
                     await view.CoreWebView2.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,output);
                 Send("captured");

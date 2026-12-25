@@ -434,12 +434,23 @@ async function test(){
  }
  if((await spaceReady).duration<254)throw Error('short track')
  const x=id=>$(id).getBoundingClientRect().left
+ for(const i of [1,2,3,0]){
+  await new Promise(ok=>{captured=ok;post('layout'+i)})
+  await shot('layout'+i)
+  const bounds=$('world').getBoundingClientRect()
+  if(bounds.left>0||bounds.right<innerWidth||bounds.top>0||bounds.bottom<innerHeight||
+    Math.abs($('land').getBoundingClientRect().width/$('house').getBoundingClientRect().width-1544/607)>.01)
+    throw Error('layout '+i)
+ }
  const layers=['sky','land','house','flakes'],start=layers.map(x),startWidth=innerWidth,startHeight=innerHeight
  $('solve').click();await shot(3)
- if(innerWidth===startWidth&&innerHeight===startHeight&&layers.some((id,i)=>Math.abs(x(id)-start[i]+175+innerWidth*.01)>3))throw Error('camera')
+ const shift=$('panel').offsetWidth/2+innerWidth*.01
+ if(innerWidth===startWidth&&innerHeight===startHeight&&layers.some((id,i)=>Math.abs(x(id)-start[i]+shift)>3))throw Error('camera')
  const worldBounds=$('world').getBoundingClientRect(),houseBounds=$('house').getBoundingClientRect()
  if(Math.abs(houseBounds.width/607-worldBounds.height/$('world').clientHeight)>.01||
-  Math.abs(worldBounds.left+worldBounds.width/2-(innerWidth*.49-175))>3)throw Error('scene scale')
+  Math.abs(worldBounds.left+worldBounds.width/2-(innerWidth/2-shift))>3||
+  worldBounds.right<innerWidth||worldBounds.left>0||worldBounds.top>0||worldBounds.bottom<innerHeight||
+  $('wardrobe').getBoundingClientRect().right>x('panel'))throw Error('scene scale')
  await browse(1,0,1)
  if(!$('ids').children.length||task)throw Error('load')
  if($('types').offsetWidth)throw Error('types visible');await shot(4)

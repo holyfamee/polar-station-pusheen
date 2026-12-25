@@ -15,7 +15,7 @@ canvas,#land{position:absolute;inset:0;width:100%;height:100%;pointer-events:non
 #aurora canvas{position:absolute;inset:auto;left:0;top:0;width:100%;height:70%;pointer-events:none}
 #auroraA{filter:blur(.9px)}
 #auroraB{filter:blur(1.2px)}
-#skyEvents{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#skyEvents{position:absolute;inset:0;pointer-events:none;overflow:hidden;container-type:size}
 #satellite{position:absolute;left:0;top:0;pointer-events:auto;background:none;border:0;box-shadow:none;padding:5px;width:42px;height:27px;will-change:transform;transition:none}
 #satellite svg{width:32px;height:17px;filter:drop-shadow(0 0 6px #bde8ff55)}
 #satellite:hover{background:#b3dfff18}
@@ -123,16 +123,24 @@ dialog{width:390px}dialog::backdrop{background:#03091688}
 <linearGradient id="bank" x2=".2" y2="1"><stop stop-color="#344562"/><stop offset="1" stop-color="#091324"/></linearGradient>
 <filter id="grain"><feTurbulence baseFrequency=".67" numOctaves="3" stitchTiles="stitch"/></filter>
 </defs>
-<path fill="#506582" d="M0 386L92 372 148 402 198 396 324 454 430 422 544 458 620 440 698 452 868 405 1001 425 1142 366 1212 380 1340 318 1440 305V590H0"/>
-<path fill="#223451" d="M0 392L92 372 44 407 107 390 176 429 198 396 225 428 310 451 289 481 430 422 375 459 553 474 868 405 820 443 1044 451 1142 366 1123 413 1202 394 1340 318 1276 387 1376 334 1440 305V575H0"/>
-<path fill="#12223b" d="M0 416L60 403 125 444 169 435 317 486 491 463 662 501 877 447 971 463 1158 424 1215 441 1332 374 1440 366V575H0"/>
-<g opacity=".22" fill="#8da7c3"><path d="M42 372L107 390 125 444 72 408zM198 396L310 451 250 430zM430 422L491 463 375 459zM868 405L1001 425 914 444zM1142 366L1212 380 1123 413zM1340 318L1440 305 1376 334z"/></g>
-<path fill="url(#snow)" d="M0 486Q143 459 285 502T693 495Q1131 438 1440 482V900H0"/>
-<path fill="#192b47" d="M0 523Q223 484 581 543L259 540 0 588M1440 483L999 522 1327 511 1440 533"/>
-<path fill="#8194af" opacity=".35" d="M0 610Q343 495 826 561T1440 526Q1251 650 725 580T0 610"/>
+<path fill="#506582" d="M-12000 345H-1100L-867 303 -637 381 -442 326 -353 351 -207 291 -92 352 0 386 92 372 148 402 198 396 324 454 430 422 544 458 620 440 698 452 868 405 1001 425 1142 366 1212 380 1340 318 1440 305 1520 344 1610 321 1770 383 1962 311 2113 348 2200 299 2480 367H12000V590H-12000Z"/>
+<path fill="#223451" d="M-12000 390H-1100L-867 303 -913 370 -637 381 -442 326 -504 390 -207 291 -308 386 -127 349 0 392 92 372 44 407 107 390 176 429 198 396 225 428 310 451 289 481 430 422 375 459 553 474 868 405 820 443 1044 451 1142 366 1123 413 1202 394 1340 318 1276 387 1376 334 1440 305 1391 368 1520 344 1610 321 1580 365 1770 383 1962 311 1893 382 2113 348 2200 299 2154 367 2480 367H12000V575H-12000Z"/>
+<path fill="#12223b" d="M-12000 422H-970L-701 410 -585 445 -366 382 -211 425 -112 392 0 416 60 403 125 444 169 435 317 486 491 463 662 501 877 447 971 463 1158 424 1215 441 1332 374 1440 366 1612 403 1724 395 1818 441 2011 371 2238 435 2450 401H12000V575H-12000Z"/>
+<g opacity=".22" fill="#8da7c3"><path d="M92 372L107 390 125 421 72 408zM198 396L310 451 250 430zM430 422L491 463 375 459zM868 405L1001 425 914 444zM1142 366L1212 380 1123 413zM1340 318L1440 305 1376 334z"/></g>
+<path fill="url(#snow)" d="M-12000 490H-951Q-810 524 -653 493T-333 478Q-201 524 0 486Q143 459 285 502T693 495Q1131 438 1440 482T1873 478Q2052 455 2220 490T2680 483H12000V900H-12000Z"/>
+<path fill="#192b47" d="M-509 568Q-210 551 0 523Q223 484 581 543L259 540 0 573Q-222 533 -509 568ZM1980 528Q1740 502 1518 496L999 522 1327 511Q1668 553 1980 528Z"/>
+<path fill="#8194af" opacity=".35" d="M-450 641Q-162 665 0 610Q343 495 826 561T1440 526Q1710 484 1945 574Q1648 535 1440 545Q1251 650 725 580T0 610Q-165 675 -450 641Z"/>
 <g opacity=".2" fill="#6882a5"><path d="M0 590L158 552 271 569 190 579zM1040 548l162-28 238 20-124 22zM128 670l110-38 112 22-98 5zM1110 655l132-28 154 44-131-14z"/></g>
-<path fill="url(#bank)" d="M0 587Q212 542 494 684Q259 623 0 731M1440 540Q1194 552 935 688Q1229 590 1440 675"/>
-<path fill="#0b162a" d="M0 707Q197 603 413 711L164 671 0 773M1440 686Q1222 610 1033 737Q1264 672 1440 795"/>
+<path fill="url(#bank)" d="M-976 639Q-684 504 -431 591T0 587Q212 542 494 684Q259 623 0 731Q-281 647 -552 675ZM2050 604Q1770 523 1440 540Q1194 552 935 688Q1229 590 1440 675Q1680 590 2050 604Z"/>
+<path fill="#0b162a" d="M-850 723Q-675 641 -419 697T0 707Q197 603 413 711L164 671 0 773Q-350 722 -850 723ZM2220 725Q1872 788 1440 686Q1222 610 1033 737Q1264 672 1440 795Q1780 735 2220 725Z"/>
+<g fill="#a2bcda" opacity=".34">
+<path d="M92 372L148 402 111 389 115 396 81 381ZM198 396L239 414 211 406 225 426ZM430 422L487 440 443 432 414 441ZM1142 366L1194 377 1152 374 1134 385ZM1340 318L1405 310 1347 325 1309 351Z"/>
+<path d="M-207 291L-145 324 -196 301 -254 335ZM1440 305L1497 333 1445 315 1420 329ZM1610 321L1671 345 1616 331 1599 342Z"/>
+</g>
+<g fill="#92b3ce" opacity=".19">
+<path d="M-246 579Q-29 567 130 556L24 574ZM79 582Q250 567 369 590Q272 571 79 582ZM218 619Q315 606 413 625L348 620ZM1043 630Q1226 566 1416 570L1272 582ZM1268 501L1512 477 1426 494Z"/>
+<path d="M380 692l64-10 38 3-57 2ZM928 671l108-18-69 17ZM1100 728l87-16-48 12ZM1596 639l156-23-76 21Z"/>
+</g>
 <g id="trail" aria-hidden="true">
 <defs><g id="snowImprint"><path d="M-5 5Q-10-1-5-7Q-2-9 5-6Q11-2 6 5Q1 8-5 5Z" fill="#263b58" opacity=".62"/><path d="M-5 5Q0 9 6 5" fill="none" stroke="#839ab4" stroke-width="1.35" opacity=".48"/><path d="M-5-6L-2-8M2-8L5-6" fill="none" stroke="#354c69" stroke-width="1.7"/></g></defs>
 <use href="#snowImprint" transform="translate(990 608) scale(1 .46) rotate(60) scale(.93)"/>
@@ -152,7 +160,18 @@ dialog{width:390px}dialog::backdrop{background:#03091688}
 <use href="#snowImprint" transform="translate(1100 529) scale(1 .46) rotate(-20) scale(.24)"/>
 <use href="#snowImprint" transform="translate(1104 524) scale(1 .46) rotate(-20) scale(.20)"/>
 <use href="#snowImprint" transform="translate(1102 519) scale(1 .46) rotate(-20) scale(.15)"/>
-</g><rect width="1440" height="900" filter="url(#grain)" opacity=".055"/>
+</g><defs>
+<linearGradient id="nearSnow" x2="0" y2="1"><stop stop-color="#142642" stop-opacity="0"/><stop offset=".2" stop-color="#12233d"/><stop offset="1" stop-color="#071121"/></linearGradient>
+<pattern id="powder" patternUnits="userSpaceOnUse" width="200" height="200"><rect width="200" height="200" filter="url(#grain)" opacity=".05"/></pattern>
+</defs>
+<path fill="url(#nearSnow)" d="M-12000 744H12000V1710H-12000Z"/>
+<g fill="#21375a" opacity=".43">
+<path d="M-440 865Q19 614 628 821Q102 732 -440 865M1860 840Q1353 627 827 850Q1258 733 1860 840"/>
+<path d="M-142 1123Q370 792 1164 1002Q464 867 -142 1123M1546 1138Q984 935 493 1130Q968 1006 1546 1138"/>
+<path d="M-140 1390Q349 1135 890 1310Q425 1197 -140 1390M1612 1420Q1150 1197 651 1418Q1096 1266 1612 1420"/>
+</g>
+<path fill="#8caac8" opacity=".13" d="M521 760l96-12-52 10ZM838 785l125-22-66 16ZM340 950l142-30-63 18ZM971 1078l126-14-55 12ZM568 1225l125-16-68 13Z"/>
+<rect id="snowTexture" fill="url(#powder)"/>
 </svg>
 <canvas id="farSnow"></canvas><!--house--><canvas id="flakes"></canvas></div>
 <div id="hud"><div><div id="subjectPicker"><button id="subject" aria-expanded="false" aria-controls="subjects">ЕГЭ · ИНФОРМАТИКА</button><div id="subjects" hidden><button data-subject="inf">Информатика</button><button data-subject="math">Математика (профиль)</button><button data-subject="calc">Матан · Демидович</button><button data-subject="zor">Матан · Зорич</button></div></div><h1>Полярная станция Пушина</h1></div><div id="total">Решено · <b id="score">0</b></div><button id="updateButton" hidden title="Скачать новую версию с GitHub" aria-label="Доступно обновление"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 11v3h10v-3"/></svg><span>Доступно обновление</span></button><button class="round" id="sound" title="Включить или выключить звук">♫</button><button class="round" id="gear" title="Настройки">⚙</button></div>
