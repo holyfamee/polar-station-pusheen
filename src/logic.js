@@ -129,8 +129,44 @@ function loading(on){
  for(const id of ['types','cats','ids'])$(id).inert=on
  $('prev').disabled=on||index<=1
  $('next').disabled=on||index>=count
+ $('randomTask').disabled=on||!catalog?.[n]?.topics?.length
 }
-async function selectTask(topic,number,b){
+// A repeatable permutation keeps the numbered buttons stable across restarts.
+const taskOrders=new Map()
+function taskOrder(topic){
+ const key=state.subject+':'+topic.id+':'+topic.total
+ if(taskOrders.has(key))return taskOrders.get(key)
+ let seed=2166136261
+ for(const ch of key)seed=Math.imul(seed^ch.charCodeAt(0),16777619)>>>0
+ const order=Array.from({length:topic.total},(_,i)=>i+1)
+ for(let i=order.length-1;i>0;i--){
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0
+  const j=seed%(i+1)
+  ;[order[i],order[j]]=[order[j],order[i]]
+ }
+ taskOrders.set(key,order)
+ return order
+}
+const taskPosition=(topic,number)=>state.subject+':'+topic.id+':'+number
+async function randomTask(){
+ if(busy||books[state.subject])return
+ const topics=catalog?.[n]?.topics||[]
+ const candidates=[]
+ for(const topic of topics)for(let number=1;number<=topic.total;number++){
+  const id=state.positions[taskPosition(topic,number)]
+  if(!id||eligible(id))candidates.push({topic,number})
+ }
+ if(!candidates.length)for(const topic of topics)for(let number=1;number<=topic.total;number++)candidates.push({topic,number})
+ if(!candidates.length)return
+ const {topic,number}=pick(candidates)
+ const slot=taskOrder(topic).indexOf(number)+1
+ const targetCategory=topics.indexOf(topic),targetPage=Math.ceil(slot/25)
+ if(category!==targetCategory||index!==targetPage)await browse(n,targetCategory,targetPage)
+ const b=[...$('ids').children].find(b=>b.dataset.position===taskPosition(topic,number))
+ if(b)await b.onclick()
+}
+$('randomTask').onclick=randomTask
+async function selectTask(topic,number,b,label=number){
  if(busy)return
  if(topic.rows){openCard(calculusCard(topic,number));return}
  loading(true)
@@ -140,10 +176,11 @@ async function selectTask(topic,number,b){
   const doc=await page('/task/'+topic.id+'/'+number)
   const [item]=parse(doc,n)
   if(!item)throw Error('missing')
-  item.number=number
+  item.number=label
   b.dataset.id=item.id
   state.positions[b.dataset.position]=item.id
-  $('topic').textContent=catalog[n].name
+  mark()
+  $('topic').textContent=catalog[n].name+' · +'+(taskCharge({n})*5).toLocaleString('ru-RU',{maximumFractionDigits:2})+'%'
   if(!$('panel').hidden&&!$('list').hidden)openCard(item)
  }catch{
   $('topic').textContent='Не удалось открыть задачу. Нажмите на номер ещё раз.'
@@ -155,6 +192,8 @@ async function browse(type,c,p){
  loading(true)
  $('types').hidden=true;$('list').hidden=false
  $('heading').textContent=books[state.subject]?catalog[n].name:'Задание '+n
+ $('randomTask').hidden=!!books[state.subject]
+ $('randomTask').disabled=true
  $('topic').textContent='Загружаем каталог…'
  $('cats').replaceChildren();$('ids').replaceChildren()
  $('pages').textContent=''
@@ -162,13 +201,14 @@ async function browse(type,c,p){
   catalog??=readCatalog(await page('/prob_catalog'))
   const {name,topics}=catalog[n],topic=topics[c]
   count=Math.ceil(topic.total/25)
-  $('topic').textContent=topic.rows?books[state.subject].title+' · '+topic.name:name
+  $('topic').textContent=topic.rows?books[state.subject].title+' · '+topic.name:name+' · +'+(taskCharge({n})*5).toLocaleString('ru-RU',{maximumFractionDigits:2})+'%'
   if(topics.length>1)topics.forEach((t,j)=>button(t.name||'Раздел '+(j+1),()=>browse(n,j,1),$('cats')).classList.toggle('active',c===j))
   for(let i=(p-1)*25+1;i<=Math.min(topic.total,p*25);i++){
-   const b=button(i,()=>selectTask(topic,i,b),$('ids'))
+   const number=topic.rows?i:taskOrder(topic)[i-1]
+   const b=button(i,()=>selectTask(topic,number,b,i),$('ids'))
    if(topic.rows)b.dataset.id=bookId(topic,topic.rows[i-1])
    else{
-    b.dataset.position=state.subject+':'+topic.id+':'+i
+    b.dataset.position=taskPosition(topic,number)
     b.dataset.id=state.positions[b.dataset.position]||''
    }
   }
@@ -246,11 +286,12 @@ function openCard(item){
 $('check').onclick=()=>{
  if(!task||saving)return
  if(!(task.ref?sameNumber:match)($('input').value,task.key)){$('note').textContent='Пока неверно. Попробуйте ещё раз.';return}
- if(!reward(task.id)){$('note').textContent=state.viewed.includes(task.id)?'Верно! После просмотра решения заряд не начисляется.':'Верно! За эту задачу заряд уже начислен.';return}
+ const charge=taskCharge(task)
+ if(!reward(task.id,Date.now(),charge)){$('note').textContent=state.viewed.includes(task.id)?'Верно! После просмотра решения заряд не начисляется.':'Верно! За эту задачу заряд уже начислен.';return}
  let id=task.id
  saving=true;mark()
  $('note').textContent='Сохраняем…'
- save(()=>{saving=false;if(task?.id===id)$('note').textContent='Верно! Заряд станции — '+$('percent').textContent+'.'})
+ save(()=>{saving=false;if(task?.id===id)$('note').textContent='Верно! '+(books[state.subject]?'':('Награда +'+(charge*5).toLocaleString('ru-RU',{maximumFractionDigits:2})+' п. п. '))+'Заряд станции — '+$('percent').textContent+'.'})
 }
 $('card').onclose=()=>{task=null;mark()}
 $('gear').onclick=()=>{$('settings').showModal();$('cancel').click()}
@@ -301,6 +342,22 @@ async function shot(i){
 }
 async function test(){
  init()
+ for(const [subject,weights] of Object.entries(examWeights)){
+  if(weights.reduce((sum,value)=>sum+value,0)!==200)throw Error('exam charge '+subject)
+  if(taskCharge({n:1},subject)>=taskCharge({n:weights.length},subject))throw Error('exam difficulty '+subject)
+  const savedState=state
+  state=fresh()
+  state.power=0
+  const now=state.time
+  for(let n=1;n<=weights.length;n++){
+   const charge=taskCharge({n},subject),before=state.power,id='exam-test:'+subject+':'+n
+   if(!reward(id,now,charge)||Math.abs(state.power-before-charge)>1e-8||reward(id,now,charge))throw Error('exam award '+subject+' '+n)
+  }
+  if(Math.abs(state.power-20)>1e-8||$('percent').textContent!=='100%')throw Error('full exam '+subject)
+  state=savedState
+ }
+ tick()
+ if(taskCharge({ref:'1',n:1},'calc')!==1||taskCharge({ref:'1',n:1},'zor')!==1)throw Error('book charge')
  if($('auroraA').width!==660||$('auroraA').height!==320)throw Error('aurora textures')
  const sampleAurora=()=>{
   if(auroraGL){
@@ -455,7 +512,9 @@ async function test(){
  await browse(1,0,1)
  if(!$('ids').children.length||task)throw Error('load')
  if($('types').offsetWidth)throw Error('types visible');await shot(4)
- await $('ids').firstChild.onclick()
+ const firstTopic=catalog[1].topics[0],order=taskOrder(firstTopic)
+ if(new Set(order).size!==firstTopic.total||order.some(number=>number<1||number>firstTopic.total))throw Error('task permutation')
+ await $('randomTask').onclick()
  if(!task?.key)throw Error('inf task')
  const wheel=el=>el.dispatchEvent(new WheelEvent('wheel',{ctrlKey:true,deltaY:-100,bubbles:true,cancelable:true}))
  const size=$('house').offsetWidth
@@ -468,7 +527,7 @@ async function test(){
  $('input').value='wrong';$('check').click()
  if(state.done.length)throw Error('wrong')
  $('input').value=task.key.split('|')[0].replaceAll('&',' ');$('check').click()
- if(state.power<10.99||state.done.length!==1)throw Error('check')
+ if(state.power<10+taskCharge(task)-.01||state.done.length!==1)throw Error('check')
  if(reward(task.id))throw Error('duplicate')
  $('card').close()
  await new Promise(ok=>setTimeout(ok,100))
@@ -477,7 +536,10 @@ async function test(){
  $('subjects').querySelector('[data-subject=math]').click()
  if(!$('subjects').hidden||state.subject!=='math')throw Error('subject choice')
  await browse(1,0,1)
- await $('ids').children[6].onclick()
+ const mathTopic=catalog[1].topics[0]
+ const mathSlot=taskOrder(mathTopic).indexOf(7)+1
+ await browse(1,0,Math.ceil(mathSlot/25))
+ await selectTask(mathTopic,7,$('ids').children[(mathSlot-1)%25],7)
  const images=Array.from($('body').querySelectorAll('img'))
  await Promise.all(images.map(img=>img.decode()))
  for(const value of [60,120,250,100]){

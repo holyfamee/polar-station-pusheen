@@ -71,10 +71,24 @@ function tick(now=Date.now()){
  if(comfort.textContent!==message)comfort.textContent=message
  updateExpedition(now)
 }
-function reward(id,now=Date.now()){
+// Weights in half-percentage points. Each exam totals 200 units (100%).
+// Based on FIPI's exam plans (estimated time, difficulty and required skills).
+// Informatics also accounts for the 2026 results: tasks 24–27 have low
+// completion rates, especially string processing and sorting.
+// Math reflects the effort of proofs and full multi-step solutions in 13–19.
+const examWeights={
+ inf:[2,2,4,2,4,4,4,4,6,2,4,4,4,4,4,4,10,6,4,6,8,8,6,18,16,28,32],
+ math:[3,3,3,2,6,2,3,4,4,5,7,7,9,17,13,19,28,30,35]
+}
+function taskCharge(item,subject=state.subject){
+ const weight=examWeights[subject]?.[item.n-1]
+ // One battery unit represents 5%; ten half-percentage points equal one unit.
+ return !item.ref&&weight?weight/10:1
+}
+function reward(id,now=Date.now(),charge=1){
  tick(now)
  if(!eligible(id))return false
- state.done.push(id);state.power=Math.min(20,state.power+1);tick(now);return true
+ state.done.push(id);state.power=Math.min(20,state.power+charge);tick(now);return true
 }
 function answerText(el){
  if(!el)return ''
